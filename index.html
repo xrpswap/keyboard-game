@@ -1,0 +1,2551 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>星际键盘守护者 · Star Keyboard Defender</title>
+    <meta name="description" content="星际键盘守护者 — 零基础盲打教学科幻太空网页游戏" />
+    <meta property="og:title" content="星际键盘守护者 · Star Keyboard Defender" />
+    <meta property="og:description" content="星际键盘守护者 — 零基础盲打教学科幻太空网页游戏" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        --bg-space: #050814;
+        --bg-hud: #0b1121;
+        --bg-deck: #090e1c;
+        --bg-key: #162036;
+        --bg-key-hover: #1e2b47;
+        --border-hairline: rgba(148, 163, 184, 0.16);
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --accent-cyan: #38bdf8;
+        --accent-emerald: #34d399;
+        --accent-amber: #fbbf24;
+        --accent-coral: #f87171;
+        --finger-pinky: #f472b6;
+        --finger-ring: #fb923c;
+        --finger-middle: #34d399;
+        --finger-index: #38bdf8;
+        --finger-thumb: #a78bfa;
+        --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg-space);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        user-select: none;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Top Status HUD */
+      .hud-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        height: 54px;
+        padding: 0 20px;
+        background: var(--bg-hud);
+        border-bottom: 1px solid var(--border-hairline);
+        flex-shrink: 0;
+        z-index: 20;
+      }
+
+      .hud-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .hud-brand-icon {
+        width: 26px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        border-radius: 6px;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        color: var(--accent-cyan);
+      }
+
+      .hud-title {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        color: var(--text-primary);
+      }
+
+      .hud-subtitle {
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .hud-controls-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .level-nav-btn {
+        width: 28px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border-radius: 6px;
+        background: #131c31;
+        border: 1px solid var(--border-hairline);
+        color: var(--text-secondary);
+        font-size: 12px;
+        cursor: pointer;
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      }
+
+      .level-nav-btn:hover:not(:disabled) {
+        background: #1c2842;
+        color: var(--text-primary);
+        border-color: rgba(56, 189, 248, 0.4);
+      }
+
+      .level-nav-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      .level-select {
+        height: 30px;
+        padding: 0 28px 0 10px;
+        border-radius: 6px;
+        background: #131c31;
+        border: 1px solid var(--border-hairline);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
+        transition: border-color 140ms ease;
+      }
+
+      .level-select:hover,
+      .level-select:focus-visible {
+        border-color: rgba(56, 189, 248, 0.55);
+      }
+
+      .hud-metrics {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .metric-item {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+
+      .metric-label {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .metric-value {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .metric-value.accent-cyan {
+        color: var(--accent-cyan);
+      }
+
+      .metric-value.accent-emerald {
+        color: var(--accent-emerald);
+      }
+
+      .metric-value.accent-amber {
+        color: var(--accent-amber);
+      }
+
+      .progress-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .progress-track {
+        width: 72px;
+        height: 6px;
+        border-radius: 99px;
+        background: rgba(148, 163, 184, 0.16);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #38bdf8, #34d399);
+        transition: width 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .hud-divider {
+        width: 1px;
+        height: 18px;
+        background: var(--border-hairline);
+      }
+
+      .hud-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .btn-hud {
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border-hairline);
+        background: #131c31;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 140ms ease;
+      }
+
+      .btn-hud:hover {
+        background: #1c2842;
+        color: var(--text-primary);
+        border-color: rgba(148, 163, 184, 0.35);
+      }
+
+      .btn-hud.btn-restart {
+        background: rgba(56, 189, 248, 0.12);
+        border-color: rgba(56, 189, 248, 0.32);
+        color: #7dd3fc;
+      }
+
+      .btn-hud.btn-restart:hover {
+        background: rgba(56, 189, 248, 0.22);
+        color: #f0f9ff;
+      }
+
+      /* Upper Space Battlefield */
+      .battlefield-zone {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 220px;
+        width: 100%;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 50% 100%, rgba(14, 116, 144, 0.14) 0%, rgba(5, 8, 20, 0) 68%),
+          linear-gradient(180deg, #040711 0%, #091124 100%);
+      }
+
+      #spaceCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .guidance-banner {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: min(820px, calc(100% - 32px));
+        padding: 7px 16px;
+        background: rgba(11, 17, 33, 0.82);
+        border: 1px solid rgba(56, 189, 248, 0.24);
+        border-radius: 8px;
+        backdrop-filter: blur(8px);
+        color: #e2e8f0;
+        font-size: 13px;
+        font-weight: 500;
+        text-align: center;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        z-index: 5;
+      }
+
+      .guidance-stage {
+        color: var(--accent-cyan);
+        font-weight: 700;
+      }
+
+      .guidance-sep {
+        color: var(--text-muted);
+      }
+
+      .toast-notice {
+        position: absolute;
+        bottom: 24px;
+        left: 50%;
+        transform: translate(-50%, 8px);
+        padding: 6px 14px;
+        border-radius: 6px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        color: #bae6fd;
+        font-size: 12.5px;
+        font-weight: 600;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 180ms ease, transform 180ms ease;
+        z-index: 6;
+        white-space: nowrap;
+      }
+
+      .toast-notice.visible {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      .toast-notice.warning {
+        border-color: rgba(251, 191, 36, 0.45);
+        color: #fde68a;
+      }
+
+      .toast-notice.danger {
+        border-color: rgba(248, 113, 113, 0.5);
+        color: #fecaca;
+      }
+
+      .capslock-tip {
+        position: absolute;
+        top: 52px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 4px 12px;
+        border-radius: 6px;
+        background: rgba(120, 53, 15, 0.88);
+        border: 1px solid rgba(251, 191, 36, 0.5);
+        color: #fef3c7;
+        font-size: 12px;
+        font-weight: 600;
+        pointer-events: none;
+        display: none;
+        z-index: 6;
+      }
+
+      .capslock-tip.visible {
+        display: block;
+      }
+
+      /* Overlays (Briefing & Level Clear) */
+      .overlay-backdrop {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(4, 7, 17, 0.72);
+        backdrop-filter: blur(6px);
+        z-index: 15;
+        padding: 16px;
+      }
+
+      .overlay-backdrop.hidden {
+        display: none;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 480px;
+        padding: 24px 28px;
+        background: #0f172a;
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        border-radius: 12px;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+      }
+
+      .modal-kicker {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent-cyan);
+        margin-bottom: 6px;
+      }
+
+      .modal-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 10px;
+        line-height: 1.3;
+      }
+
+      .modal-desc {
+        font-size: 14px;
+        line-height: 1.65;
+        color: var(--text-secondary);
+        margin-bottom: 18px;
+      }
+
+      .modal-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        background: #091020;
+        border: 1px solid var(--border-hairline);
+        border-radius: 8px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .modal-stat-label {
+        font-size: 11.5px;
+        color: var(--text-muted);
+        margin-bottom: 3px;
+      }
+
+      .modal-stat-value {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .next-unlock-note {
+        padding: 10px 12px;
+        margin-bottom: 18px;
+        border-radius: 8px;
+        background: rgba(56, 189, 248, 0.08);
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        font-size: 13px;
+        color: #bae6fd;
+        line-height: 1.5;
+      }
+
+      .modal-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .btn-primary {
+        height: 38px;
+        padding: 0 20px;
+        border-radius: 8px;
+        border: none;
+        background: #0ea5e9;
+        color: #04101d;
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 140ms ease, transform 100ms ease;
+      }
+
+      .btn-primary:hover {
+        background: #38bdf8;
+      }
+
+      .btn-primary:active {
+        transform: translateY(1px);
+      }
+
+      .btn-secondary {
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border-hairline);
+        background: #162036;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 140ms ease;
+      }
+
+      .btn-secondary:hover {
+        background: #1e2b47;
+        color: var(--text-primary);
+      }
+
+      /* Lower Virtual Keyboard Deck */
+      .keyboard-deck {
+        flex-shrink: 0;
+        width: 100%;
+        background: var(--bg-deck);
+        border-top: 1px solid var(--border-hairline);
+        padding: 10px 20px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .finger-legend {
+        width: 100%;
+        max-width: 980px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        padding: 0 4px;
+      }
+
+      .legend-items {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+
+      .legend-swatch {
+        width: 12px;
+        height: 4px;
+        border-radius: 2px;
+      }
+
+      .legend-mode-note {
+        font-size: 12px;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      .keyboard-chassis {
+        width: 100%;
+        max-width: 980px;
+        background: #0d1426;
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        border-radius: 12px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+
+      .kb-row {
+        display: flex;
+        align-items: stretch;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .kb-key {
+        position: relative;
+        flex: 1 1 0;
+        height: clamp(36px, 5.2vh, 48px);
+        min-width: 0;
+        border-radius: 7px;
+        background: var(--bg-key);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-bottom-width: 4px;
+        border-bottom-color: #29354d;
+        color: #e2e8f0;
+        font-family: var(--font-mono);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.05;
+        transition: transform 60ms ease, background-color 100ms ease, box-shadow 120ms ease, border-color 100ms ease;
+      }
+
+      .kb-key .key-sub {
+        font-size: 10px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .kb-key .key-main {
+        font-size: clamp(12px, 1.5vw, 15px);
+        font-weight: 700;
+      }
+
+      .kb-key.key-wide-sm {
+        flex: 1.35 1 0;
+      }
+
+      .kb-key.key-wide-md {
+        flex: 1.65 1 0;
+      }
+
+      .kb-key.key-shift {
+        flex: 2.25 1 0;
+        font-family: var(--font-sans);
+      }
+
+      .kb-key.key-shift .key-main {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+
+      .kb-key.key-space {
+        flex: 6 1 0;
+        font-family: var(--font-sans);
+      }
+
+      .kb-key.key-space .key-main {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .kb-key.key-spacer {
+        flex: 1.25 1 0;
+        background: rgba(15, 23, 42, 0.45);
+        border-color: rgba(148, 163, 184, 0.08);
+        border-bottom-color: rgba(148, 163, 184, 0.1);
+        color: var(--text-muted);
+        font-family: var(--font-sans);
+      }
+
+      .kb-key.key-spacer .key-main {
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+
+      /* Finger Bottom Border Colors (Levels 1-6) */
+      .keyboard-chassis.show-fingers .kb-key[data-finger="pinky"] {
+        border-bottom-color: var(--finger-pinky);
+      }
+      .keyboard-chassis.show-fingers .kb-key[data-finger="ring"] {
+        border-bottom-color: var(--finger-ring);
+      }
+      .keyboard-chassis.show-fingers .kb-key[data-finger="middle"] {
+        border-bottom-color: var(--finger-middle);
+      }
+      .keyboard-chassis.show-fingers .kb-key[data-finger="index"] {
+        border-bottom-color: var(--finger-index);
+      }
+      .keyboard-chassis.show-fingers .kb-key[data-finger="thumb"] {
+        border-bottom-color: var(--finger-thumb);
+      }
+
+      /* F and J Tactile Homing Ridge */
+      .kb-key.has-ridge::after {
+        content: "";
+        position: absolute;
+        bottom: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 14px;
+        height: 2.5px;
+        border-radius: 2px;
+        background: #f8fafc;
+        opacity: 0.9;
+      }
+
+      /* Target Highlighting States */
+      .kb-key.is-target {
+        background: rgba(14, 165, 233, 0.28);
+        border-color: #38bdf8;
+        color: #ffffff;
+        box-shadow: 0 0 16px rgba(56, 189, 248, 0.48), inset 0 0 10px rgba(56, 189, 248, 0.22);
+      }
+
+      .kb-key.is-target .key-sub,
+      .kb-key.is-target .key-main {
+        color: #ffffff;
+      }
+
+      .kb-key.is-shift-target {
+        background: rgba(245, 158, 11, 0.28);
+        border-color: #fbbf24;
+        color: #fef3c7;
+        box-shadow: 0 0 16px rgba(251, 191, 36, 0.45), inset 0 0 10px rgba(251, 191, 36, 0.22);
+      }
+
+      .kb-key.is-super-target {
+        animation: superPulse 360ms ease-in-out 2;
+        background: rgba(56, 189, 248, 0.46);
+        border-color: #7dd3fc;
+        box-shadow: 0 0 26px rgba(56, 189, 248, 0.85), inset 0 0 14px rgba(255, 255, 255, 0.35);
+      }
+
+      @keyframes superPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.06);
+        }
+      }
+
+      /* Physical Keypress Feedback */
+      .kb-key.is-pressed {
+        transform: translateY(2px);
+        background: #27385c;
+        border-color: #93c5fd;
+        box-shadow: 0 0 10px rgba(147, 197, 253, 0.35);
+      }
+
+      .kb-key.is-correct {
+        background: rgba(16, 185, 129, 0.36);
+        border-color: #34d399;
+        box-shadow: 0 0 14px rgba(52, 211, 153, 0.5);
+      }
+
+      .kb-key.is-wrong {
+        background: rgba(239, 68, 68, 0.34);
+        border-color: #f87171;
+        box-shadow: 0 0 14px rgba(248, 113, 113, 0.45);
+      }
+
+      .kb-key.is-shift-held {
+        background: rgba(251, 191, 36, 0.22);
+        border-color: #fbbf24;
+        transform: translateY(2px);
+      }
+
+      /* Compact height adjustments for smaller laptop screens */
+      @media (max-height: 740px) {
+        .hud-bar {
+          height: 46px;
+          padding: 0 14px;
+        }
+        .keyboard-deck {
+          padding: 7px 14px 10px;
+          gap: 5px;
+        }
+        .keyboard-chassis {
+          padding: 8px 10px;
+          gap: 5px;
+        }
+        .kb-key {
+          height: 34px;
+        }
+      }
+
+      @media (max-width: 1024px) {
+        .hud-subtitle {
+          display: none;
+        }
+        .hud-metrics {
+          gap: 12px;
+        }
+        .progress-track {
+          width: 48px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Status HUD -->
+      <header class="hud-bar">
+        <div class="hud-brand">
+          <div class="hud-brand-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" />
+            </svg>
+          </div>
+          <span class="hud-title">星际键盘守护者</span>
+          <span class="hud-subtitle">Star Keyboard Defender</span>
+        </div>
+
+        <div class="hud-controls-group">
+          <button id="prevLevelBtn" class="level-nav-btn" type="button" title="上一关" aria-label="上一关">◀</button>
+          <select id="levelSelect" class="level-select" aria-label="选择关卡"></select>
+          <button id="nextLevelBtn" class="level-nav-btn" type="button" title="下一关" aria-label="下一关">▶</button>
+        </div>
+
+        <div class="hud-metrics">
+          <div class="metric-item">
+            <span class="metric-label">关卡</span>
+            <span id="hudLevel" class="metric-value accent-cyan">1</span>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="metric-item progress-wrap">
+            <span class="metric-label">击毁</span>
+            <span id="hudProgress" class="metric-value">0 / 10</span>
+            <div class="progress-track" aria-hidden="true">
+              <div id="hudProgressFill" class="progress-fill"></div>
+            </div>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="metric-item">
+            <span class="metric-label">得分</span>
+            <span id="hudScore" class="metric-value accent-emerald">0</span>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="metric-item">
+            <span class="metric-label">准确率</span>
+            <span id="hudAccuracy" class="metric-value">100%</span>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="metric-item">
+            <span class="metric-label">速度</span>
+            <span id="hudWpm" class="metric-value accent-amber">0 WPM</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="soundToggleBtn" class="btn-hud" type="button">音效: 开</button>
+          <button id="restartBtn" class="btn-hud btn-restart" type="button">重新开始</button>
+        </div>
+      </header>
+
+      <!-- Upper Half: Sci-Fi Space Canvas -->
+      <main class="battlefield-zone">
+        <canvas id="spaceCanvas"></canvas>
+
+        <div id="guidanceBanner" class="guidance-banner">
+          <span id="guidanceStage" class="guidance-stage">第 1 关 · 基准锚点</span>
+          <span class="guidance-sep">·</span>
+          <span id="guidanceText">请将左手食指放在有凸起横杠的 F 键，右手食指放在 J 键上</span>
+        </div>
+
+        <div id="capslockTip" class="capslock-tip">提示：检测到 CapsLock 大写锁定已开启，可能影响大小写匹配</div>
+        <div id="toastNotice" class="toast-notice"></div>
+
+        <!-- Start / Level Complete Overlay -->
+        <div id="modalOverlay" class="overlay-backdrop">
+          <div class="modal-card">
+            <div id="modalKicker" class="modal-kicker">航行简报 · 零基础盲打训练</div>
+            <h1 id="modalTitle" class="modal-title">欢迎来到《星际键盘守护者》</h1>
+            <p id="modalDesc" class="modal-desc">
+              请将双手食指轻放在键盘中排带有凸起横杠的 <strong>F</strong> 键与 <strong>J</strong> 键上。
+              前 6 关拥有手指色标与按键亮灯提示，按错不扣分，敌机触底也会被能量护盾温柔弹回，放心练习！
+            </p>
+            <div id="modalStatsGrid" class="modal-stats-grid" style="display: none">
+              <div>
+                <div class="modal-stat-label">本关准确率</div>
+                <div id="modalAcc" class="modal-stat-value">100%</div>
+              </div>
+              <div>
+                <div class="modal-stat-label">实时速度</div>
+                <div id="modalWpm" class="modal-stat-value">0 WPM</div>
+              </div>
+              <div>
+                <div class="modal-stat-label">当前总得分</div>
+                <div id="modalScore" class="modal-stat-value">0</div>
+              </div>
+            </div>
+            <div id="nextUnlockNote" class="next-unlock-note" style="display: none"></div>
+            <div class="modal-actions">
+              <button id="modalSecondaryBtn" class="btn-secondary" type="button" style="display: none">重玩本关</button>
+              <button id="modalPrimaryBtn" class="btn-primary" type="button">开始巡航 (Enter)</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Lower Half: Full-Size Virtual Keyboard -->
+      <section class="keyboard-deck" aria-label="虚拟教学键盘">
+        <div class="finger-legend">
+          <div id="legendItems" class="legend-items">
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--finger-pinky)"></span>小指</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--finger-ring)"></span>无名指</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--finger-middle)"></span>中指</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--finger-index)"></span>食指（F/J 定位横杠）</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--finger-thumb)"></span>拇指（空格）</span>
+          </div>
+          <div id="legendModeNote" class="legend-mode-note">基础模式：实时亮灯引导</div>
+        </div>
+
+        <div id="keyboardChassis" class="keyboard-chassis show-fingers">
+          <!-- Row 1: Number Row -->
+          <div class="kb-row">
+            <div class="kb-key" data-code="Backquote" data-chars="`" data-finger="pinky"><span class="key-sub">~</span><span class="key-main">`</span></div>
+            <div class="kb-key" data-code="Digit1" data-chars="1!" data-finger="pinky"><span class="key-sub">!</span><span class="key-main">1</span></div>
+            <div class="kb-key" data-code="Digit2" data-chars="2@" data-finger="ring"><span class="key-sub">@</span><span class="key-main">2</span></div>
+            <div class="kb-key" data-code="Digit3" data-chars="3#" data-finger="middle"><span class="key-sub">#</span><span class="key-main">3</span></div>
+            <div class="kb-key" data-code="Digit4" data-chars="4$" data-finger="index"><span class="key-sub">$</span><span class="key-main">4</span></div>
+            <div class="kb-key" data-code="Digit5" data-chars="5%" data-finger="index"><span class="key-sub">%</span><span class="key-main">5</span></div>
+            <div class="kb-key" data-code="Digit6" data-chars="6^" data-finger="index"><span class="key-sub">^</span><span class="key-main">6</span></div>
+            <div class="kb-key" data-code="Digit7" data-chars="7&" data-finger="index"><span class="key-sub">&amp;</span><span class="key-main">7</span></div>
+            <div class="kb-key" data-code="Digit8" data-chars="8*" data-finger="middle"><span class="key-sub">*</span><span class="key-main">8</span></div>
+            <div class="kb-key" data-code="Digit9" data-chars="9(" data-finger="ring"><span class="key-sub">(</span><span class="key-main">9</span></div>
+            <div class="kb-key" data-code="Digit0" data-chars="0)" data-finger="pinky"><span class="key-sub">)</span><span class="key-main">0</span></div>
+            <div class="kb-key" data-code="Minus" data-chars="-_" data-finger="pinky"><span class="key-sub">_</span><span class="key-main">-</span></div>
+            <div class="kb-key" data-code="Equal" data-chars="=+" data-finger="pinky"><span class="key-sub">+</span><span class="key-main">=</span></div>
+          </div>
+
+          <!-- Row 2: Top Letter Row -->
+          <div class="kb-row">
+            <div class="kb-key key-wide-sm key-spacer" data-code="Tab"><span class="key-main">Tab</span></div>
+            <div class="kb-key" data-code="KeyQ" data-chars="qQ" data-finger="pinky"><span class="key-main">Q</span></div>
+            <div class="kb-key" data-code="KeyW" data-chars="wW" data-finger="ring"><span class="key-main">W</span></div>
+            <div class="kb-key" data-code="KeyE" data-chars="eE" data-finger="middle"><span class="key-main">E</span></div>
+            <div class="kb-key" data-code="KeyR" data-chars="rR" data-finger="index"><span class="key-main">R</span></div>
+            <div class="kb-key" data-code="KeyT" data-chars="tT" data-finger="index"><span class="key-main">T</span></div>
+            <div class="kb-key" data-code="KeyY" data-chars="yY" data-finger="index"><span class="key-main">Y</span></div>
+            <div class="kb-key" data-code="KeyU" data-chars="uU" data-finger="index"><span class="key-main">U</span></div>
+            <div class="kb-key" data-code="KeyI" data-chars="iI" data-finger="middle"><span class="key-main">I</span></div>
+            <div class="kb-key" data-code="KeyO" data-chars="oO" data-finger="ring"><span class="key-main">O</span></div>
+            <div class="kb-key" data-code="KeyP" data-chars="pP" data-finger="pinky"><span class="key-main">P</span></div>
+            <div class="kb-key" data-code="BracketLeft" data-chars="[{" data-finger="pinky"><span class="key-sub">{</span><span class="key-main">[</span></div>
+            <div class="kb-key" data-code="BracketRight" data-chars="]}" data-finger="pinky"><span class="key-sub">}</span><span class="key-main">]</span></div>
+          </div>
+
+          <!-- Row 3: Home Row -->
+          <div class="kb-row">
+            <div class="kb-key key-wide-md key-spacer" data-code="CapsLock"><span class="key-main">Caps</span></div>
+            <div class="kb-key" data-code="KeyA" data-chars="aA" data-finger="pinky"><span class="key-main">A</span></div>
+            <div class="kb-key" data-code="KeyS" data-chars="sS" data-finger="ring"><span class="key-main">S</span></div>
+            <div class="kb-key" data-code="KeyD" data-chars="dD" data-finger="middle"><span class="key-main">D</span></div>
+            <div class="kb-key has-ridge" data-code="KeyF" data-chars="fF" data-finger="index"><span class="key-main">F</span></div>
+            <div class="kb-key" data-code="KeyG" data-chars="gG" data-finger="index"><span class="key-main">G</span></div>
+            <div class="kb-key" data-code="KeyH" data-chars="hH" data-finger="index"><span class="key-main">H</span></div>
+            <div class="kb-key has-ridge" data-code="KeyJ" data-chars="jJ" data-finger="index"><span class="key-main">J</span></div>
+            <div class="kb-key" data-code="KeyK" data-chars="kK" data-finger="middle"><span class="key-main">K</span></div>
+            <div class="kb-key" data-code="KeyL" data-chars="lL" data-finger="ring"><span class="key-main">L</span></div>
+            <div class="kb-key" data-code="Semicolon" data-chars=";:" data-finger="pinky"><span class="key-sub">:</span><span class="key-main">;</span></div>
+            <div class="kb-key" data-code="Quote" data-chars="'&quot;" data-finger="pinky"><span class="key-sub">&quot;</span><span class="key-main">'</span></div>
+          </div>
+
+          <!-- Row 4: Bottom Letter Row + Left/Right Shift -->
+          <div class="kb-row">
+            <div class="kb-key key-shift" data-code="ShiftLeft" data-finger="pinky"><span class="key-main">⇧ Shift</span></div>
+            <div class="kb-key" data-code="KeyZ" data-chars="zZ" data-finger="pinky"><span class="key-main">Z</span></div>
+            <div class="kb-key" data-code="KeyX" data-chars="xX" data-finger="ring"><span class="key-main">X</span></div>
+            <div class="kb-key" data-code="KeyC" data-chars="cC" data-finger="middle"><span class="key-main">C</span></div>
+            <div class="kb-key" data-code="KeyV" data-chars="vV" data-finger="index"><span class="key-main">V</span></div>
+            <div class="kb-key" data-code="KeyB" data-chars="bB" data-finger="index"><span class="key-main">B</span></div>
+            <div class="kb-key" data-code="KeyN" data-chars="nN" data-finger="index"><span class="key-main">N</span></div>
+            <div class="kb-key" data-code="KeyM" data-chars="mM" data-finger="index"><span class="key-main">M</span></div>
+            <div class="kb-key" data-code="Comma" data-chars=",<" data-finger="middle"><span class="key-sub">&lt;</span><span class="key-main">,</span></div>
+            <div class="kb-key" data-code="Period" data-chars=".>" data-finger="ring"><span class="key-sub">&gt;</span><span class="key-main">.</span></div>
+            <div class="kb-key" data-code="Slash" data-chars="/?" data-finger="pinky"><span class="key-sub">?</span><span class="key-main">/</span></div>
+            <div class="kb-key key-shift" data-code="ShiftRight" data-finger="pinky"><span class="key-main">Shift ⇧</span></div>
+          </div>
+
+          <!-- Row 5: Spacebar Row -->
+          <div class="kb-row">
+            <div class="kb-key key-spacer" data-code="ControlLeft"><span class="key-main">Ctrl</span></div>
+            <div class="kb-key key-spacer" data-code="AltLeft"><span class="key-main">Alt</span></div>
+            <div class="kb-key key-space" data-code="Space" data-chars=" " data-finger="thumb"><span class="key-main">Space 空格键</span></div>
+            <div class="kb-key key-spacer" data-code="AltRight"><span class="key-main">Alt</span></div>
+            <div class="kb-key key-spacer" data-code="ControlRight"><span class="key-main">Ctrl</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        /* =========================================================
+           1. Web Audio API Synthesizer (Zero External Files)
+           ========================================================= */
+        class SpaceAudio {
+          constructor() {
+            this.ctx = null;
+            this.enabled = true;
+          }
+
+          ensureContext() {
+            if (!this.enabled) return null;
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return null;
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === "suspended") {
+              this.ctx.resume().catch(() => {});
+            }
+            return this.ctx;
+          }
+
+          playLaser() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(980, now);
+            osc.frequency.exponentialRampToValueAtTime(290, now + 0.085);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.095);
+          }
+
+          playExplosion() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            // Filtered noise burst
+            const bufferSize = Math.floor(ctx.sampleRate * 0.28);
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
+            }
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(1100, now);
+            filter.frequency.exponentialRampToValueAtTime(110, now + 0.26);
+
+            const nGain = ctx.createGain();
+            nGain.gain.setValueAtTime(0.24, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+            noise.connect(filter);
+            filter.connect(nGain);
+            nGain.connect(ctx.destination);
+            noise.start(now);
+
+            // Sub punch
+            const sub = ctx.createOscillator();
+            const sGain = ctx.createGain();
+            sub.type = "sine";
+            sub.frequency.setValueAtTime(150, now);
+            sub.frequency.exponentialRampToValueAtTime(36, now + 0.24);
+            sGain.gain.setValueAtTime(0.22, now);
+            sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            sub.connect(sGain);
+            sGain.connect(ctx.destination);
+            sub.start(now);
+            sub.stop(now + 0.26);
+          }
+
+          playError() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(165, now);
+            osc.frequency.linearRampToValueAtTime(115, now + 0.12);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.14);
+          }
+
+          playVictory() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 987.77, 1174.66]; // Cmaj9 arpeggio
+            notes.forEach((freq, idx) => {
+              const start = now + idx * 0.07;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = idx % 2 === 0 ? "triangle" : "sine";
+              osc.frequency.setValueAtTime(freq, start);
+              gain.gain.setValueAtTime(0.001, start);
+              gain.gain.linearRampToValueAtTime(0.12, start + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(start);
+              osc.stop(start + 0.58);
+            });
+          }
+        }
+
+        /* =========================================================
+           2. Level Definitions & Word Banks (Levels 1-11+ Endless)
+           ========================================================= */
+        const ALL_LETTERS_WEIGHTED =
+          "EEEEETTTTAAAOOOIINNNSSSRRRHHHLLDDCCUUMMFFPPGGWWYYBBVKJXQZ";
+
+        const WORD_BANK_L6 = [
+          "THE", "AND", "YOU", "STAR", "CODE", "PLAY", "TIME", "GOOD",
+          "SHIP", "FAST", "HOME", "KEYS", "MOON", "JUMP", "FIRE", "WIND",
+          "GAME", "HERO", "FUEL", "BEAM", "VOID", "WARP", "CORE", "NOVA"
+        ];
+
+        const WORD_BANK_L7 = [
+          "SPACE", "LIGHT", "WORLD", "EARTH", "ORBIT", "LASER", "FLASH",
+          "SPEED", "GUARD", "SPARK", "COMET", "PULSE", "DRIVE", "BLAST",
+          "PILOT", "STARS", "POWER", "SOLAR", "LUNAR", "CRAFT", "RADAR",
+          "FLARE", "BOOST", "FORCE"
+        ];
+
+        const WORD_BANK_L8 = [
+          "GALAXY", "ROCKET", "PLANET", "SYSTEM", "METEOR", "NEBULA",
+          "PHOTON", "VECTOR", "COSMOS", "SIGNAL", "THRUST", "SHIELD",
+          "BEACON", "QUASAR", "LAUNCH", "CRUISER", "DEFEND", "ENERGY",
+          "STATION", "HORIZON"
+        ];
+
+        const PHRASE_BANK_L9 = [
+          "GO FAST", "NEW STAR", "DEEP SPACE", "RED MARS", "FULL SPEED",
+          "BLUE MOON", "WARP ONE", "SAFE HOME", "NEXT WAVE", "STAR SHIP",
+          "DARK VOID", "ION BEAM", "OPEN SKY", "HIGH ORBIT"
+        ];
+
+        const PROPER_NOUN_BANK_L10 = [
+          "Apollo", "Mars", "Venus", "Orion", "Jupiter", "Saturn",
+          "Neptune", "Mercury", "Halley", "Voyager", "Polaris", "Sirius",
+          "Titan", "Gemini", "Hubble", "New Star", "Red Mars", "Deep Space"
+        ];
+
+        const COMMAND_BANK_L11 = [
+          "Code 01.", "Level 99?", "Unit 42, Ready.", "Warp 8, Go?",
+          "Gate 05.", "Dock 12, Open.", "Star 77?", "Zone 30, Clear.",
+          "Alert 09?", "Node 64.", "Orbit 18, Safe.", "Phase 25?",
+          "Scan 03.", "Sector 6, Clear.", "Pulse 50?"
+        ];
+
+        function getLevelConfig(level) {
+          if (level === 1) {
+            return {
+              level: 1,
+              name: "基准锚点",
+              shortName: "第 1 关 · 基准锚点 (F / J)",
+              guide: "请将左手食指轻放在有凸起横杠的 F 键，右手食指轻放在 J 键上",
+              targetKills: 10,
+              maxEnemies: 1,
+              speed: 30,
+              spawnInterval: 1100,
+              caseSensitive: false,
+              showFingerColors: true,
+              hintMode: "always",
+              nextNote: "下一关（第 2 关）将训练左手全部中排键位：A S D F G。",
+              generator: () => pickRandom(["F", "J"])
+            };
+          }
+          if (level === 2) {
+            return {
+              level: 2,
+              name: "左翼防线",
+              shortName: "第 2 关 · 左翼防线 (A-G)",
+              guide: "用左手小指(A)、无名指(S)、中指(D)、食指(F/G)分别击落陨石",
+              targetKills: 12,
+              maxEnemies: 1,
+              speed: 36,
+              spawnInterval: 1050,
+              caseSensitive: false,
+              showFingerColors: true,
+              hintMode: "always",
+              nextNote: "下一关（第 3 关）将切换至右手主场：H J K L。",
+              generator: () => pickRandom(["A", "S", "D", "F", "G"])
+            };
+          }
+          if (level === 3) {
+            return {
+              level: 3,
+              name: "右翼防线",
+              shortName: "第 3 关 · 右翼防线 (H-L)",
+              guide: "保持右手食指在 J 键基准位，伸展食指(H/J)、中指(K)、无名指(L)",
+              targetKills: 12,
+              maxEnemies: 1,
+              speed: 36,
+              spawnInterval: 1050,
+              caseSensitive: false,
+              showFingerColors: true,
+              hintMode: "always",
+              nextNote: "下一关（第 4 关）将合并左右手中排，全面练习 A~L 键位。",
+              generator: () => pickRandom(["H", "J", "K", "L"])
+            };
+          }
+          if (level === 4) {
+            return {
+              level: 4,
+              name: "中排合围",
+              shortName: "第 4 关 · 中排合围 (A-L)",
+              guide: "双手合璧！尽量不要低头看键盘，依靠虚拟键盘高亮与颜色指引盲打",
+              targetKills: 15,
+              maxEnemies: 2,
+              speed: 42,
+              spawnInterval: 1650,
+              caseSensitive: false,
+              showFingerColors: true,
+              hintMode: "always",
+              nextNote: "下一关（第 5 关）将解锁上下排全部 26 个英文字母！",
+              generator: () => pickRandom(["A", "S", "D", "F", "G", "H", "J", "K", "L"])
+            };
+          }
+          if (level === 5) {
+            return {
+              level: 5,
+              name: "全字母星域",
+              shortName: "第 5 关 · 全字母星域 (A-Z)",
+              guide: "26 个字母全面来袭！按完上下排按键后，记得让食指轻回 F / J 定位键",
+              targetKills: 20,
+              maxEnemies: 2,
+              speed: 46,
+              spawnInterval: 1600,
+              caseSensitive: false,
+              showFingerColors: true,
+              hintMode: "always",
+              nextNote: "下一关（第 6 关）将迎来常用单词舰队，连续拼写单词发射激光！",
+              generator: () => ALL_LETTERS_WEIGHTED[Math.floor(Math.random() * ALL_LETTERS_WEIGHTED.length)]
+            };
+          }
+          if (level === 6) {
+            return {
+              level: 6,
+              name: "常用单词舰队",
+              shortName: "第 6 关 · 常用单词舰队",
+              guide: "同屏 1 艘敌舰，按顺序逐个输入单词字母，每对 1 个字母发射一道激光",
+              targetKills: 12,
+              maxEnemies: 1,
+              speed: 38,
+              spawnInterval: 950,
+              caseSensitive: false,
+              showFingerColors: true,
+              hintMode: "always",
+              nextNote: "第 7 关起进入无尽进阶模式：隐藏手指颜色边框，且连错 3 次将重置单词进度！",
+              generator: () => pickRandom(WORD_BANK_L6)
+            };
+          }
+
+          // Phase 2: Level 7+ Endless Progressive Mode
+          const speedScale = Math.min(2.15, Math.pow(1.08, level - 7));
+          const baseSpeed = Math.round(38 * speedScale);
+          const targetKills = 12 + (level - 6) * 2;
+          const maxEnemies = level >= 9 ? 3 : 2;
+
+          if (level === 7) {
+            return {
+              level: 7,
+              name: "无尽星域 · 脱盲初试",
+              shortName: "第 7 关 · 4-5字母单词",
+              guide: "手指色标已隐藏！保留实时亮灯提示 · 连续按错 3 次将重置当前单词进度",
+              targetKills,
+              maxEnemies,
+              speed: baseSpeed,
+              spawnInterval: 2100,
+              caseSensitive: false,
+              showFingerColors: false,
+              hintMode: "always",
+              nextNote: "第 8 关升级：5~7 字母长单词，且敌机出现 1.5 秒后键盘才亮灯提示！",
+              generator: () => pickRandom(WORD_BANK_L7)
+            };
+          }
+
+          if (level === 8) {
+            return {
+              level: 8,
+              name: "无尽星域 · 延迟提示",
+              shortName: "第 8 关 · 5-7字母进阶",
+              guide: "敌机出现 1.5 秒后虚拟键盘才会亮灯提示，请先尝试盲打回忆键位！",
+              targetKills,
+              maxEnemies,
+              speed: baseSpeed,
+              spawnInterval: 2200,
+              caseSensitive: false,
+              showFingerColors: false,
+              hintMode: "delayed",
+              nextNote: "第 9 关升级：完全关闭目标亮灯提示，并解锁空格键（Space）双词短语！",
+              generator: () => pickRandom(WORD_BANK_L8)
+            };
+          }
+
+          if (level === 9) {
+            return {
+              level: 9,
+              name: "无尽星域 · 空格解锁",
+              shortName: "第 9 关 · 双词短语 (Space)",
+              guide: "盲打实战开启（关闭亮灯提示）· 遇到 ␣ 符号请用大拇指敲击底部 Space 空格键",
+              targetKills,
+              maxEnemies,
+              speed: baseSpeed,
+              spawnInterval: 2350,
+              caseSensitive: false,
+              showFingerColors: false,
+              hintMode: "none",
+              nextNote: "第 10 关升级：解锁 Shift 大小写切换，区分首字母大写的专有名词！",
+              generator: () => pickRandom(PHRASE_BANK_L9)
+            };
+          }
+
+          if (level === 10) {
+            return {
+              level: 10,
+              name: "无尽星域 · 大小写切换",
+              shortName: "第 10 关 · 专有名词 (Shift)",
+              guide: "Shift 大小写已解锁！大写字母需按住 Shift + 字母键输入 · 关闭提示盲打模式",
+              targetKills,
+              maxEnemies,
+              speed: baseSpeed,
+              spawnInterval: 2450,
+              caseSensitive: true,
+              showFingerColors: false,
+              hintMode: "none",
+              nextNote: "第 11 关升级：解锁数字键 0-9 与基础标点（. , ?），迎接完整星际指令！",
+              generator: () => pickRandom(PROPER_NOUN_BANK_L10)
+            };
+          }
+
+          // Level 11+ Endless
+          return {
+            level,
+            name: "无尽星域 · 全键指令",
+            shortName: `第 ${level} 关 · 星际指令 (0-9/标点)`,
+            guide: `第 ${level} 关无尽指令：包含数字 0-9、标点(. , ?)、空格与大小写（连错 3 次重置单词）`,
+            targetKills,
+            maxEnemies,
+            speed: baseSpeed,
+            spawnInterval: Math.max(1700, 2450 - (level - 11) * 70),
+            caseSensitive: true,
+            showFingerColors: false,
+            hintMode: "none",
+            nextNote: `第 ${level + 1} 关速度将继续提升 8%，本关需击毁 ${targetKills + 2} 个目标！`,
+            generator: () => pickRandom(COMMAND_BANK_L11)
+          };
+        }
+
+        function pickRandom(arr) {
+          return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        /* =========================================================
+           3. Keyboard Mapping Helpers
+           ========================================================= */
+        const LEFT_HAND_CODES = new Set([
+          "Backquote", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5",
+          "KeyQ", "KeyW", "KeyE", "KeyR", "KeyT",
+          "KeyA", "KeyS", "KeyD", "KeyF", "KeyG",
+          "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB"
+        ]);
+
+        const CHAR_TO_KEYCODE = {
+          "`": { code: "Backquote", shift: false },
+          "~": { code: "Backquote", shift: true },
+          "1": { code: "Digit1", shift: false },
+          "!": { code: "Digit1", shift: true },
+          "2": { code: "Digit2", shift: false },
+          "@": { code: "Digit2", shift: true },
+          "3": { code: "Digit3", shift: false },
+          "#": { code: "Digit3", shift: true },
+          "4": { code: "Digit4", shift: false },
+          "$": { code: "Digit4", shift: true },
+          "5": { code: "Digit5", shift: false },
+          "%": { code: "Digit5", shift: true },
+          "6": { code: "Digit6", shift: false },
+          "^": { code: "Digit6", shift: true },
+          "7": { code: "Digit7", shift: false },
+          "&": { code: "Digit7", shift: true },
+          "8": { code: "Digit8", shift: false },
+          "*": { code: "Digit8", shift: true },
+          "9": { code: "Digit9", shift: false },
+          "(": { code: "Digit9", shift: true },
+          "0": { code: "Digit0", shift: false },
+          ")": { code: "Digit0", shift: true },
+          "-": { code: "Minus", shift: false },
+          "_": { code: "Minus", shift: true },
+          "=": { code: "Equal", shift: false },
+          "+": { code: "Equal", shift: true },
+          "[": { code: "BracketLeft", shift: false },
+          "{": { code: "BracketLeft", shift: true },
+          "]": { code: "BracketRight", shift: false },
+          "}": { code: "BracketRight", shift: true },
+          ";": { code: "Semicolon", shift: false },
+          ":": { code: "Semicolon", shift: true },
+          "'": { code: "Quote", shift: false },
+          '"': { code: "Quote", shift: true },
+          ",": { code: "Comma", shift: false },
+          "<": { code: "Comma", shift: true },
+          ".": { code: "Period", shift: false },
+          ">": { code: "Period", shift: true },
+          "/": { code: "Slash", shift: false },
+          "?": { code: "Slash", shift: true },
+          " ": { code: "Space", shift: false }
+        };
+
+        for (let i = 65; i <= 90; i++) {
+          const upper = String.fromCharCode(i);
+          const lower = upper.toLowerCase();
+          CHAR_TO_KEYCODE[lower] = { code: "Key" + upper, shift: false };
+          CHAR_TO_KEYCODE[upper] = { code: "Key" + upper, shift: true };
+        }
+
+        /* =========================================================
+           4. DOM References & Game State
+           ========================================================= */
+        const canvas = document.getElementById("spaceCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const levelSelect = document.getElementById("levelSelect");
+        const prevLevelBtn = document.getElementById("prevLevelBtn");
+        const nextLevelBtn = document.getElementById("nextLevelBtn");
+        const hudLevel = document.getElementById("hudLevel");
+        const hudProgress = document.getElementById("hudProgress");
+        const hudProgressFill = document.getElementById("hudProgressFill");
+        const hudScore = document.getElementById("hudScore");
+        const hudAccuracy = document.getElementById("hudAccuracy");
+        const hudWpm = document.getElementById("hudWpm");
+        const soundToggleBtn = document.getElementById("soundToggleBtn");
+        const restartBtn = document.getElementById("restartBtn");
+
+        const guidanceStage = document.getElementById("guidanceStage");
+        const guidanceText = document.getElementById("guidanceText");
+        const capslockTip = document.getElementById("capslockTip");
+        const toastNotice = document.getElementById("toastNotice");
+
+        const modalOverlay = document.getElementById("modalOverlay");
+        const modalKicker = document.getElementById("modalKicker");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalDesc = document.getElementById("modalDesc");
+        const modalStatsGrid = document.getElementById("modalStatsGrid");
+        const modalAcc = document.getElementById("modalAcc");
+        const modalWpm = document.getElementById("modalWpm");
+        const modalScore = document.getElementById("modalScore");
+        const nextUnlockNote = document.getElementById("nextUnlockNote");
+        const modalSecondaryBtn = document.getElementById("modalSecondaryBtn");
+        const modalPrimaryBtn = document.getElementById("modalPrimaryBtn");
+
+        const keyboardChassis = document.getElementById("keyboardChassis");
+        const legendItems = document.getElementById("legendItems");
+        const legendModeNote = document.getElementById("legendModeNote");
+
+        const keyElements = new Map();
+        document.querySelectorAll(".kb-key[data-code]").forEach((el) => {
+          keyElements.set(el.dataset.code, el);
+        });
+
+        const audio = new SpaceAudio();
+
+        const state = {
+          mode: "BRIEFING", // BRIEFING | PLAYING | LEVEL_CLEAR
+          level: 1,
+          maxUnlockedDropdown: 15,
+          config: getLevelConfig(1),
+          kills: 0,
+          score: 0,
+          levelStartScore: 0,
+          totalKeystrokes: 0,
+          correctKeystrokes: 0,
+          activeTypingMs: 0,
+          lastFrameTime: 0,
+          lastSpawnTime: 0,
+          enemyIdSeq: 1,
+          enemies: [],
+          lockedEnemyId: null,
+          lasers: [],
+          particles: [],
+          shockwaves: [],
+          floatingTexts: [],
+          stars: [],
+          shipX: 0,
+          shipAngle: 0,
+          shipRecoil: 0,
+          shieldPulse: 0,
+          canvasW: 960,
+          canvasH: 420,
+          toastTimer: null,
+          superHintTimer: null,
+          superHintActive: false
+        };
+
+        /* =========================================================
+           5. Populate Level Selector
+           ========================================================= */
+        function rebuildLevelSelect() {
+          const maxOpt = Math.max(state.maxUnlockedDropdown, state.level);
+          levelSelect.innerHTML = "";
+          for (let lv = 1; lv <= maxOpt; lv++) {
+            const cfg = getLevelConfig(lv);
+            const opt = document.createElement("option");
+            opt.value = String(lv);
+            opt.textContent = cfg.shortName;
+            levelSelect.appendChild(opt);
+          }
+          levelSelect.value = String(state.level);
+          prevLevelBtn.disabled = state.level <= 1;
+        }
+
+        /* =========================================================
+           6. Canvas Sizing & Starfield Initialization
+           ========================================================= */
+        function initStars() {
+          state.stars = [];
+          const count = 110;
+          for (let i = 0; i < count; i++) {
+            const layer = Math.random() < 0.6 ? 1 : Math.random() < 0.85 ? 2 : 3;
+            state.stars.push({
+              x: Math.random() * state.canvasW,
+              y: Math.random() * state.canvasH,
+              r: layer === 1 ? 0.9 : layer === 2 ? 1.4 : 2.1,
+              speed: layer * 10 + Math.random() * 8,
+              alpha: 0.25 + Math.random() * 0.65,
+              twinkleOffset: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        function resizeCanvas() {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          state.canvasW = Math.max(320, rect.width);
+          state.canvasH = Math.max(200, rect.height);
+          canvas.width = Math.floor(state.canvasW * dpr);
+          canvas.height = Math.floor(state.canvasH * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          state.shipX = state.canvasW / 2;
+          if (state.stars.length === 0) {
+            initStars();
+          }
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        if (typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+        }
+
+        /* =========================================================
+           7. Toast & HUD Helpers
+           ========================================================= */
+        function showToast(msg, variant = "info", duration = 2200) {
+          toastNotice.textContent = msg;
+          toastNotice.className = "toast-notice visible" + (variant !== "info" ? " " + variant : "");
+          if (state.toastTimer) clearTimeout(state.toastTimer);
+          state.toastTimer = setTimeout(() => {
+            toastNotice.classList.remove("visible");
+          }, duration);
+        }
+
+        function getAccuracyPercent() {
+          if (state.totalKeystrokes === 0) return 100;
+          return Math.round((state.correctKeystrokes / state.totalKeystrokes) * 100);
+        }
+
+        function getCurrentWpm() {
+          if (state.correctKeystrokes === 0 || state.activeTypingMs < 1500) return 0;
+          const minutes = state.activeTypingMs / 60000;
+          return Math.round((state.correctKeystrokes / 5) / minutes);
+        }
+
+        function updateHUD() {
+          const cfg = state.config;
+          hudLevel.textContent = String(state.level);
+          hudProgress.textContent = `${state.kills} / ${cfg.targetKills}`;
+          const pct = Math.min(100, (state.kills / cfg.targetKills) * 100);
+          hudProgressFill.style.width = `${pct}%`;
+          hudScore.textContent = String(state.score);
+          hudAccuracy.textContent = `${getAccuracyPercent()}%`;
+          hudWpm.textContent = `${getCurrentWpm()} WPM`;
+
+          guidanceStage.textContent = `第 ${cfg.level} 关 · ${cfg.name}`;
+          guidanceText.textContent = cfg.guide;
+
+          // Update keyboard visual rules
+          if (cfg.showFingerColors) {
+            keyboardChassis.classList.add("show-fingers");
+            legendItems.style.opacity = "1";
+            legendModeNote.textContent = "基础模式：实时手指色标 + 按键亮灯";
+          } else {
+            keyboardChassis.classList.remove("show-fingers");
+            legendItems.style.opacity = "0.35";
+            if (cfg.hintMode === "always") {
+              legendModeNote.textContent = "进阶第 7 关：色标已隐藏 · 保留亮灯提示";
+            } else if (cfg.hintMode === "delayed") {
+              legendModeNote.textContent = "进阶第 8 关：敌机出现 1.5 秒后才亮灯";
+            } else {
+              legendModeNote.textContent = "盲打实战：已关闭目标亮灯，仅反馈物理按键";
+            }
+          }
+        }
+
+        /* =========================================================
+           8. Level Loading & Enemy Spawning
+           ========================================================= */
+        function loadLevel(levelNum, startImmediately = true) {
+          state.level = Math.max(1, levelNum);
+          state.config = getLevelConfig(state.level);
+          state.kills = 0;
+          state.levelStartScore = state.score;
+          state.enemies = [];
+          state.lockedEnemyId = null;
+          state.lasers = [];
+          state.particles = [];
+          state.shockwaves = [];
+          state.floatingTexts = [];
+          state.lastSpawnTime = 0;
+          state.superHintActive = false;
+
+          rebuildLevelSelect();
+          updateHUD();
+          refreshTargetHighlights();
+
+          if (startImmediately) {
+            state.mode = "PLAYING";
+            modalOverlay.classList.add("hidden");
+            spawnEnemy();
+          } else {
+            state.mode = "BRIEFING";
+            modalOverlay.classList.remove("hidden");
+          }
+        }
+
+        function restartCurrentLevel() {
+          state.score = state.level === 1 ? 0 : state.levelStartScore;
+          if (state.level === 1) {
+            state.totalKeystrokes = 0;
+            state.correctKeystrokes = 0;
+            state.activeTypingMs = 0;
+          }
+          loadLevel(state.level, true);
+          showToast(`第 ${state.level} 关已重新开始`, "info", 1500);
+        }
+
+        function spawnEnemy() {
+          const cfg = state.config;
+          if (state.enemies.length >= cfg.maxEnemies) return;
+          if (state.kills + state.enemies.length >= cfg.targetKills) return;
+
+          // Avoid duplicate starting letters on screen when multi-enemy is active so target locking stays unambiguous
+          let text = cfg.generator();
+          const existingFirstChars = new Set(
+            state.enemies.map((e) => (cfg.caseSensitive ? e.text[0] : e.text[0].toLowerCase()))
+          );
+          for (let attempt = 0; attempt < 12; attempt++) {
+            const candidate = cfg.generator();
+            const firstKey = cfg.caseSensitive ? candidate[0] : candidate[0].toLowerCase();
+            if (!existingFirstChars.has(firstKey)) {
+              text = candidate;
+              break;
+            }
+          }
+
+          const marginX = Math.max(95, Math.min(180, text.length * 14 + 48));
+          const usableW = Math.max(120, state.canvasW - marginX * 2);
+          let x = marginX + Math.random() * usableW;
+
+          // Push away from existing enemies horizontally if close
+          for (let tries = 0; tries < 8; tries++) {
+            const tooClose = state.enemies.some((e) => Math.abs(e.x - x) < 150 && e.y < 140);
+            if (!tooClose) break;
+            x = marginX + Math.random() * usableW;
+          }
+
+          const isWord = text.length > 1;
+          const enemy = {
+            id: state.enemyIdSeq++,
+            text,
+            typed: 0,
+            consecutiveErrors: 0,
+            x,
+            y: -36,
+            vy: cfg.speed * (0.94 + Math.random() * 0.14),
+            isWord,
+            spawnTime: performance.now(),
+            hitFlash: 0,
+            bounceGlow: 0,
+            rotation: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.9
+          };
+
+          state.enemies.push(enemy);
+          state.lastSpawnTime = performance.now();
+
+          // In single-enemy levels, auto-lock for visual clarity
+          if (cfg.maxEnemies === 1 && state.lockedEnemyId === null) {
+            state.lockedEnemyId = enemy.id;
+          }
+          refreshTargetHighlights();
+        }
+
+        function getActiveTargetEnemy() {
+          if (state.lockedEnemyId !== null) {
+            const locked = state.enemies.find((e) => e.id === state.lockedEnemyId);
+            if (locked) return locked;
+          }
+          if (state.enemies.length === 0) return null;
+          // Lowest enemy on screen
+          return state.enemies.reduce((lowest, cur) => (cur.y > lowest.y ? cur : lowest), state.enemies[0]);
+        }
+
+        /* =========================================================
+           9. Virtual Keyboard Highlighting
+           ========================================================= */
+        function clearTargetHighlights() {
+          keyElements.forEach((el) => {
+            el.classList.remove("is-target", "is-shift-target", "is-super-target");
+          });
+        }
+
+        function refreshTargetHighlights(now = performance.now()) {
+          clearTargetHighlights();
+          if (state.mode !== "PLAYING") return;
+
+          const cfg = state.config;
+          if (cfg.hintMode === "none") return;
+
+          const target = getActiveTargetEnemy();
+          if (!target) return;
+
+          if (cfg.hintMode === "delayed" && now - target.spawnTime < 1500) {
+            return;
+          }
+
+          const nextChar = target.text[target.typed];
+          if (!nextChar) return;
+
+          const lookupKey = cfg.caseSensitive ? nextChar : nextChar.toLowerCase();
+          const mapping = CHAR_TO_KEYCODE[lookupKey] || CHAR_TO_KEYCODE[nextChar.toLowerCase()];
+          if (!mapping) return;
+
+          const keyEl = keyElements.get(mapping.code);
+          if (keyEl) {
+            keyEl.classList.add("is-target");
+            if (state.superHintActive) {
+              keyEl.classList.add("is-super-target");
+            }
+          }
+
+          if (cfg.caseSensitive && mapping.shift) {
+            const shiftCode = LEFT_HAND_CODES.has(mapping.code) ? "ShiftRight" : "ShiftLeft";
+            const shiftEl = keyElements.get(shiftCode);
+            if (shiftEl) {
+              shiftEl.classList.add("is-shift-target");
+              if (state.superHintActive) {
+                shiftEl.classList.add("is-super-target");
+              }
+            }
+          }
+        }
+
+        function flashKeyElement(code, className, duration = 170) {
+          const el = keyElements.get(code);
+          if (!el) return;
+          el.classList.add(className);
+          setTimeout(() => el.classList.remove(className), duration);
+        }
+
+        /* =========================================================
+           10. Typing & Combat Resolution
+           ========================================================= */
+        function handleValidCharacterInput(char, code) {
+          const cfg = state.config;
+          state.totalKeystrokes++;
+
+          let target = null;
+          if (state.lockedEnemyId !== null) {
+            target = state.enemies.find((e) => e.id === state.lockedEnemyId) || null;
+          }
+
+          // If no active locked target, find lowest enemy whose first char matches
+          if (!target) {
+            const candidates = state.enemies
+              .filter((e) => {
+                const expected = e.text[e.typed];
+                return cfg.caseSensitive ? expected === char : expected.toLowerCase() === char.toLowerCase();
+              })
+              .sort((a, b) => b.y - a.y);
+
+            if (candidates.length > 0) {
+              target = candidates[0];
+              state.lockedEnemyId = target.id;
+            }
+          }
+
+          if (!target) {
+            onMistype(null, code);
+            return;
+          }
+
+          const expectedChar = target.text[target.typed];
+          const isMatch = cfg.caseSensitive
+            ? expectedChar === char
+            : expectedChar.toLowerCase() === char.toLowerCase();
+
+          if (isMatch) {
+            onCorrectHit(target, code);
+          } else {
+            onMistype(target, code);
+          }
+        }
+
+        function onCorrectHit(target, code) {
+          state.correctKeystrokes++;
+          state.superHintActive = false;
+          target.consecutiveErrors = 0;
+          target.typed++;
+          target.hitFlash = 1.0;
+
+          if (code) flashKeyElement(code, "is-correct", 180);
+
+          // Aim starfighter & fire laser
+          const shipY = state.canvasH - 46;
+          const dx = target.x - state.shipX;
+          const dy = target.y - shipY;
+          state.shipAngle = Math.max(-0.42, Math.min(0.42, Math.atan2(dx, -dy) * 0.65));
+          state.shipRecoil = 6;
+
+          state.lasers.push({
+            x1: state.shipX + Math.sin(state.shipAngle) * 14,
+            y1: shipY - 16,
+            x2: target.x,
+            y2: target.y + 4,
+            life: 1.0,
+            color: target.typed >= target.text.length ? "#34d399" : "#38bdf8"
+          });
+
+          spawnSparks(target.x, target.y, 7, "#38bdf8");
+
+          if (target.typed >= target.text.length) {
+            // Destroy enemy!
+            audio.playExplosion();
+            destroyEnemy(target);
+          } else {
+            audio.playLaser();
+            state.score += 5;
+          }
+
+          updateHUD();
+          refreshTargetHighlights();
+        }
+
+        function onMistype(target, code) {
+          audio.playError();
+          if (code) flashKeyElement(code, "is-wrong", 220);
+
+          const cfg = state.config;
+          if (state.level <= 6) {
+            // Zero frustration in Levels 1-6: no score penalty, make target key flash brighter!
+            state.superHintActive = true;
+            if (state.superHintTimer) clearTimeout(state.superHintTimer);
+            state.superHintTimer = setTimeout(() => {
+              state.superHintActive = false;
+              refreshTargetHighlights();
+            }, 850);
+          } else if (target) {
+            // Level 7+: 3 consecutive mistypes reset the current word progress
+            target.consecutiveErrors++;
+            if (target.consecutiveErrors >= 3) {
+              target.typed = 0;
+              target.consecutiveErrors = 0;
+              state.lockedEnemyId = null;
+              target.hitFlash = 1.0;
+              spawnSparks(target.x, target.y, 12, "#fbbf24");
+              showToast("护盾过载！连续按错 3 次，该目标单词进度已重置", "danger", 2400);
+            } else {
+              const remain = 3 - target.consecutiveErrors;
+              showToast(`按键不匹配，再连续失误 ${remain} 次将重置当前单词`, "warning", 1600);
+            }
+          }
+
+          updateHUD();
+          refreshTargetHighlights();
+        }
+
+        function destroyEnemy(target) {
+          const idx = state.enemies.findIndex((e) => e.id === target.id);
+          if (idx !== -1) state.enemies.splice(idx, 1);
+          if (state.lockedEnemyId === target.id) state.lockedEnemyId = null;
+
+          const points = target.text.length * 10 + (state.level >= 7 ? 15 : 0);
+          state.score += points;
+          state.kills++;
+
+          spawnSparks(target.x, target.y, 26, "#34d399");
+          spawnSparks(target.x, target.y, 14, "#fbbf24");
+          state.shockwaves.push({
+            x: target.x,
+            y: target.y,
+            r: 8,
+            maxR: target.isWord ? 66 : 46,
+            life: 1.0
+          });
+          state.floatingTexts.push({
+            x: target.x,
+            y: target.y - 10,
+            text: `+${points}`,
+            life: 1.0
+          });
+
+          if (state.kills >= state.config.targetKills) {
+            completeLevel();
+          } else {
+            // Auto-lock next single enemy if applicable
+            if (state.config.maxEnemies === 1 && state.enemies.length > 0) {
+              state.lockedEnemyId = state.enemies[0].id;
+            }
+            // Spawn promptly if screen is empty
+            if (state.enemies.length === 0) {
+              spawnEnemy();
+            }
+          }
+        }
+
+        function completeLevel() {
+          state.mode = "LEVEL_CLEAR";
+          audio.playVictory();
+          clearTargetHighlights();
+
+          modalKicker.textContent = `第 ${state.level} 关任务完成 · ${state.config.name}`;
+          modalTitle.textContent = "星域防线已肃清！";
+          modalDesc.textContent = `你成功拦截了全部 ${state.config.targetKills} 个目标，盲打肌肉记忆正在稳步建立。`;
+          modalStatsGrid.style.display = "grid";
+          modalAcc.textContent = `${getAccuracyPercent()}%`;
+          modalWpm.textContent = `${getCurrentWpm()} WPM`;
+          modalScore.textContent = String(state.score);
+
+          nextUnlockNote.style.display = "block";
+          nextUnlockNote.textContent = state.config.nextNote;
+
+          modalSecondaryBtn.style.display = "inline-flex";
+          modalSecondaryBtn.textContent = "重玩本关";
+          modalPrimaryBtn.textContent = `进入第 ${state.level + 1} 关 (Enter)`;
+          modalOverlay.classList.remove("hidden");
+        }
+
+        function spawnSparks(x, y, count, color) {
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 45 + Math.random() * 190;
+            state.particles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              r: 1.6 + Math.random() * 2.8,
+              color,
+              life: 1.0,
+              decay: 1.4 + Math.random() * 1.1
+            });
+          }
+        }
+
+        /* =========================================================
+           11. Main Animation & Physics Loop
+           ========================================================= */
+        function update(dt, now) {
+          // Scroll background stars gently
+          for (const star of state.stars) {
+            star.y += star.speed * dt;
+            if (star.y > state.canvasH) {
+              star.y = -2;
+              star.x = Math.random() * state.canvasW;
+            }
+          }
+
+          // Smooth ship return
+          state.shipAngle *= Math.pow(0.05, dt);
+          state.shipRecoil = Math.max(0, state.shipRecoil - 28 * dt);
+          state.shieldPulse = Math.max(0, state.shieldPulse - 2.2 * dt);
+
+          // Lasers decay
+          for (let i = state.lasers.length - 1; i >= 0; i--) {
+            state.lasers[i].life -= 5.5 * dt;
+            if (state.lasers[i].life <= 0) state.lasers.splice(i, 1);
+          }
+
+          // Particles decay
+          for (let i = state.particles.length - 1; i >= 0; i--) {
+            const p = state.particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= 0.96;
+            p.vy *= 0.96;
+            p.life -= p.decay * dt;
+            if (p.life <= 0) state.particles.splice(i, 1);
+          }
+
+          // Shockwaves decay
+          for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+            const sw = state.shockwaves[i];
+            sw.life -= 2.8 * dt;
+            sw.r += (sw.maxR - sw.r) * Math.min(1, 9 * dt);
+            if (sw.life <= 0) state.shockwaves.splice(i, 1);
+          }
+
+          // Floating texts
+          for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+            const ft = state.floatingTexts[i];
+            ft.y -= 36 * dt;
+            ft.life -= 1.35 * dt;
+            if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+          }
+
+          if (state.mode !== "PLAYING") return;
+
+          state.activeTypingMs += dt * 1000;
+
+          // Spawn new enemies if room
+          if (
+            state.enemies.length < state.config.maxEnemies &&
+            state.kills + state.enemies.length < state.config.targetKills &&
+            now - state.lastSpawnTime >= state.config.spawnInterval
+          ) {
+            spawnEnemy();
+          }
+
+          // Update enemies & check bottom shield bounce (No Game Over!)
+          const shieldY = state.canvasH - 68;
+          for (const enemy of state.enemies) {
+            enemy.y += enemy.vy * dt;
+            enemy.rotation += enemy.rotSpeed * dt;
+            enemy.hitFlash = Math.max(0, enemy.hitFlash - 4.5 * dt);
+            enemy.bounceGlow = Math.max(0, enemy.bounceGlow - 2.0 * dt);
+
+            if (enemy.y >= shieldY) {
+              // Gentle shield bounce back to top of space!
+              state.shieldPulse = 1.0;
+              enemy.y = -34;
+              enemy.bounceGlow = 1.0;
+              enemy.spawnTime = now;
+              const marginX = Math.max(95, enemy.text.length * 13 + 48);
+              enemy.x = marginX + Math.random() * Math.max(100, state.canvasW - marginX * 2);
+              spawnSparks(enemy.x, shieldY + 26, 10, "#38bdf8");
+              showToast("底部能量护盾启动！敌机已温和弹回太空顶部，继续输入即可", "info", 2100);
+            }
+          }
+
+          // Refresh delayed hint in Level 8 & live WPM
+          if (state.config.hintMode === "delayed") {
+            refreshTargetHighlights(now);
+          }
+          hudWpm.textContent = `${getCurrentWpm()} WPM`;
+        }
+
+        function render(now) {
+          const w = state.canvasW;
+          const h = state.canvasH;
+
+          ctx.clearRect(0, 0, w, h);
+
+          // Subtle deep space nebula glow
+          const grad = ctx.createRadialGradient(w * 0.5, h * 0.85, 20, w * 0.5, h * 0.85, w * 0.7);
+          grad.addColorStop(0, "rgba(14, 165, 233, 0.10)");
+          grad.addColorStop(0.5, "rgba(30, 58, 138, 0.06)");
+          grad.addColorStop(1, "rgba(5, 8, 20, 0)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Stars
+          for (const star of state.stars) {
+            const twinkle = 0.72 + 0.28 * Math.sin(now * 0.002 + star.twinkleOffset);
+            ctx.fillStyle = `rgba(226, 232, 240, ${(star.alpha * twinkle).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Bottom Energy Shield Horizon
+          const shieldArcY = h - 22;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(0, shieldArcY + 8);
+          ctx.quadraticCurveTo(w / 2, shieldArcY - 12, w, shieldArcY + 8);
+          const shieldAlpha = 0.22 + state.shieldPulse * 0.68;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${shieldAlpha})`;
+          ctx.lineWidth = 2 + state.shieldPulse * 3;
+          if (state.shieldPulse > 0.05) {
+            ctx.shadowColor = "#38bdf8";
+            ctx.shadowBlur = 18 * state.shieldPulse;
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Faint targeting line to locked enemy
+          const lockedEnemy = state.enemies.find((e) => e.id === state.lockedEnemyId);
+          if (lockedEnemy && state.mode === "PLAYING") {
+            ctx.save();
+            ctx.setLineDash([5, 6]);
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(state.shipX, h - 56);
+            ctx.lineTo(lockedEnemy.x, lockedEnemy.y + 18);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Lasers
+          for (const laser of state.lasers) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, laser.life);
+            ctx.strokeStyle = laser.color;
+            ctx.lineWidth = 4.5 * laser.life;
+            ctx.shadowColor = laser.color;
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.moveTo(laser.x1, laser.y1);
+            ctx.lineTo(laser.x2, laser.y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.6 * laser.life;
+            ctx.beginPath();
+            ctx.moveTo(laser.x1, laser.y1);
+            ctx.lineTo(laser.x2, laser.y2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Enemies
+          for (const enemy of state.enemies) {
+            const isLocked = enemy.id === state.lockedEnemyId;
+            if (enemy.isWord) {
+              drawWordShip(enemy, isLocked);
+            } else {
+              drawLetterMeteor(enemy, isLocked);
+            }
+          }
+
+          // Shockwaves
+          for (const sw of state.shockwaves) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, sw.life * 0.75);
+            ctx.strokeStyle = "#34d399";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Particles
+          for (const p of state.particles) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Floating Score Popups
+          for (const ft of state.floatingTexts) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, ft.life);
+            ctx.font = `700 14px ${getComputedStyle(document.body).fontFamily}`;
+            ctx.fillStyle = "#34d399";
+            ctx.textAlign = "center";
+            ctx.fillText(ft.text, ft.x, ft.y);
+            ctx.restore();
+          }
+
+          // Player Starfighter
+          drawStarfighter(state.shipX, h - 42 + state.shipRecoil, state.shipAngle, now);
+        }
+
+        function drawStarfighter(x, y, angle, now) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+
+          // Twin thruster flames
+          const flicker = 8 + Math.sin(now * 0.04) * 3.5;
+          ctx.fillStyle = "rgba(56, 189, 248, 0.75)";
+          ctx.beginPath();
+          ctx.moveTo(-10, 14);
+          ctx.lineTo(-6, 14 + flicker);
+          ctx.lineTo(-2, 14);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(2, 14);
+          ctx.lineTo(6, 14 + flicker);
+          ctx.lineTo(10, 14);
+          ctx.closePath();
+          ctx.fill();
+
+          // Wing cannons
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(-20, -2, 3, 11);
+          ctx.fillRect(17, -2, 3, 11);
+
+          // Main delta hull
+          const hullGrad = ctx.createLinearGradient(0, -22, 0, 16);
+          hullGrad.addColorStop(0, "#e2e8f0");
+          hullGrad.addColorStop(0.55, "#64748b");
+          hullGrad.addColorStop(1, "#334155");
+          ctx.fillStyle = hullGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, -23);
+          ctx.lineTo(24, 12);
+          ctx.lineTo(10, 15);
+          ctx.lineTo(0, 10);
+          ctx.lineTo(-10, 15);
+          ctx.lineTo(-24, 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.6)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Cockpit canopy
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.ellipse(0, -4, 4.5, 8.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+          ctx.beginPath();
+          ctx.ellipse(-1.2, -6, 1.4, 3.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        function drawLetterMeteor(enemy, isLocked) {
+          ctx.save();
+          ctx.translate(enemy.x, enemy.y);
+
+          // Outer target reticle if locked
+          if (isLocked) {
+            drawTargetReticle(0, 0, 32);
+          }
+
+          // Rotating faceted asteroid shell
+          ctx.save();
+          ctx.rotate(enemy.rotation);
+          const sides = 8;
+          const rad = 24;
+          ctx.beginPath();
+          for (let i = 0; i < sides; i++) {
+            const a = (i / sides) * Math.PI * 2;
+            const r = rad * (i % 2 === 0 ? 1 : 0.86);
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = enemy.hitFlash > 0.1 ? "#0284c7" : "#1e293b";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = isLocked ? "#38bdf8" : "#64748b";
+          ctx.stroke();
+          ctx.restore();
+
+          // Crisp letter inside
+          ctx.font = `700 22px "JetBrains Mono", "SF Mono", ui-monospace, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(enemy.text, 0, 1);
+
+          ctx.restore();
+        }
+
+        function drawWordShip(enemy, isLocked) {
+          ctx.save();
+          ctx.translate(enemy.x, enemy.y);
+
+          // UFO Saucer silhouette above word plate
+          ctx.save();
+          ctx.translate(0, -18);
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(0, -3, 9, Math.PI, 0);
+          ctx.fill();
+
+          ctx.fillStyle = enemy.hitFlash > 0.1 ? "#0ea5e9" : "#334155";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 24, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = isLocked ? "#38bdf8" : "#64748b";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Saucer lights
+          ctx.fillStyle = "#fbbf24";
+          [-12, 0, 12].forEach((lx) => {
+            ctx.beginPath();
+            ctx.arc(lx, 0, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+
+          // Word nameplate
+          const chars = enemy.text.split("");
+          const charW = 14.5;
+          const padX = 14;
+          const boxW = Math.max(68, chars.length * charW + padX * 2);
+          const boxH = 30;
+          const left = -boxW / 2;
+
+          if (isLocked) {
+            drawTargetReticle(0, 5, boxW / 2 + 8, boxH / 2 + 16);
+          }
+
+          ctx.fillStyle = "rgba(9, 14, 28, 0.92)";
+          roundRect(ctx, left, -4, boxW, boxH, 7);
+          ctx.fill();
+          ctx.lineWidth = isLocked ? 1.8 : 1.1;
+          ctx.strokeStyle = isLocked ? "#38bdf8" : "rgba(148, 163, 184, 0.35)";
+          ctx.stroke();
+
+          // Render characters individually
+          ctx.font = `700 17px "JetBrains Mono", "SF Mono", ui-monospace, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          const startX = -((chars.length - 1) * charW) / 2;
+          for (let i = 0; i < chars.length; i++) {
+            const cx = startX + i * charW;
+            const cy = 11.5;
+            const ch = chars[i] === " " ? "␣" : chars[i];
+
+            if (i < enemy.typed) {
+              ctx.fillStyle = "#34d399"; // Typed -> green
+            } else if (i === enemy.typed && isLocked) {
+              ctx.fillStyle = "#38bdf8"; // Next active char
+              ctx.fillRect(cx - 5, cy + 9, 10, 2);
+            } else {
+              ctx.fillStyle = chars[i] === " " ? "#94a3b8" : "#f8fafc";
+            }
+            ctx.fillText(ch, cx, cy);
+          }
+
+          ctx.restore();
+        }
+
+        function drawTargetReticle(cx, cy, rx, ry = rx) {
+          const arm = 7;
+          ctx.save();
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+          ctx.lineWidth = 1.6;
+          // Top-left
+          ctx.beginPath();
+          ctx.moveTo(cx - rx, cy - ry + arm);
+          ctx.lineTo(cx - rx, cy - ry);
+          ctx.lineTo(cx - rx + arm, cy - ry);
+          // Top-right
+          ctx.moveTo(cx + rx - arm, cy - ry);
+          ctx.lineTo(cx + rx, cy - ry);
+          ctx.lineTo(cx + rx, cy - ry + arm);
+          // Bottom-left
+          ctx.moveTo(cx - rx, cy + ry - arm);
+          ctx.lineTo(cx - rx, cy + ry);
+          ctx.lineTo(cx - rx + arm, cy + ry);
+          // Bottom-right
+          ctx.moveTo(cx + rx - arm, cy + ry);
+          ctx.lineTo(cx + rx, cy + ry);
+          ctx.lineTo(cx + rx, cy + ry - arm);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function roundRect(c, x, y, w, h, r) {
+          c.beginPath();
+          c.moveTo(x + r, y);
+          c.lineTo(x + w - r, y);
+          c.quadraticCurveTo(x + w, y, x + w, y + r);
+          c.lineTo(x + w, y + h - r);
+          c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          c.lineTo(x + r, y + h);
+          c.quadraticCurveTo(x, y + h, x, y + h - r);
+          c.lineTo(x, y + r);
+          c.quadraticCurveTo(x, y, x + r, y);
+          c.closePath();
+        }
+
+        function gameLoop(now) {
+          if (!state.lastFrameTime) state.lastFrameTime = now;
+          const dt = Math.min(0.05, (now - state.lastFrameTime) / 1000);
+          state.lastFrameTime = now;
+
+          update(dt, now);
+          render(now);
+          requestAnimationFrame(gameLoop);
+        }
+
+        /* =========================================================
+           12. Input & Control Event Handlers
+           ========================================================= */
+        window.addEventListener("keydown", (e) => {
+          audio.ensureContext();
+
+          // CapsLock tip in case-sensitive levels
+          if (typeof e.getModifierState === "function") {
+            const caps = e.getModifierState("CapsLock");
+            capslockTip.classList.toggle("visible", caps && state.config.caseSensitive);
+          }
+
+          // Visual feedback for Shift keys
+          if (e.key === "Shift") {
+            const shiftCode = e.code === "ShiftRight" ? "ShiftRight" : "ShiftLeft";
+            const el = keyElements.get(shiftCode);
+            if (el) el.classList.add("is-shift-held");
+            return;
+          }
+
+          // Ignore non-typing modifier keys
+          if (
+            e.ctrlKey ||
+            e.altKey ||
+            e.metaKey ||
+            ["Control", "Alt", "Meta", "CapsLock", "Tab", "Escape", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Backspace"].includes(e.key)
+          ) {
+            return;
+          }
+
+          // Handle modal Enter shortcut
+          if (state.mode !== "PLAYING") {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              modalPrimaryBtn.click();
+            }
+            return;
+          }
+
+          // Prevent browser quick-find or page scroll on Space, /, '
+          if (e.key === " " || e.key === "/" || e.key === "'") {
+            e.preventDefault();
+          }
+
+          // Highlight physical key pressed on virtual keyboard
+          if (e.code && keyElements.has(e.code)) {
+            const el = keyElements.get(e.code);
+            el.classList.add("is-pressed");
+          }
+
+          // Process single printable character, or derive from e.code if Chinese IME intercepted
+          if (e.key.length === 1) {
+            handleValidCharacterInput(e.key, e.code);
+          } else if ((e.isComposing || e.key === "Process") && e.code) {
+            let fallbackChar = null;
+            if (e.code.startsWith("Key") && e.code.length === 4) {
+              const letter = e.code[3];
+              fallbackChar = e.shiftKey ? letter : letter.toLowerCase();
+            } else if (e.code === "Space") {
+              fallbackChar = " ";
+            } else if (e.code.startsWith("Digit") && e.code.length === 6) {
+              fallbackChar = e.code[5];
+            }
+            if (fallbackChar !== null) {
+              e.preventDefault();
+              handleValidCharacterInput(fallbackChar, e.code);
+              showToast("检测到输入法处于中文状态，建议切换为英文输入", "warning", 1800);
+            }
+          }
+        });
+
+        window.addEventListener("keyup", (e) => {
+          if (e.key === "Shift") {
+            keyElements.get("ShiftLeft")?.classList.remove("is-shift-held");
+            keyElements.get("ShiftRight")?.classList.remove("is-shift-held");
+            return;
+          }
+          if (e.code && keyElements.has(e.code)) {
+            keyElements.get(e.code).classList.remove("is-pressed");
+          }
+        });
+
+        window.addEventListener("blur", () => {
+          keyElements.forEach((el) => el.classList.remove("is-pressed", "is-shift-held"));
+        });
+
+        // Allow clicking virtual keyboard keys with mouse/touch for accessibility
+        document.querySelectorAll(".kb-key[data-chars]").forEach((el) => {
+          el.addEventListener("pointerdown", () => {
+            audio.ensureContext();
+            if (state.mode !== "PLAYING") return;
+            const chars = el.dataset.chars || "";
+            const char = chars[0];
+            if (!char) return;
+            el.classList.add("is-pressed");
+            setTimeout(() => el.classList.remove("is-pressed"), 140);
+            handleValidCharacterInput(char, el.dataset.code);
+          });
+        });
+
+        levelSelect.addEventListener("change", () => {
+          const targetLv = parseInt(levelSelect.value, 10);
+          levelSelect.blur();
+          if (!Number.isNaN(targetLv)) {
+            loadLevel(targetLv, true);
+            showToast(`已切换至第 ${targetLv} 关`, "info", 1500);
+          }
+        });
+
+        prevLevelBtn.addEventListener("click", () => {
+          prevLevelBtn.blur();
+          if (state.level > 1) loadLevel(state.level - 1, true);
+        });
+
+        nextLevelBtn.addEventListener("click", () => {
+          nextLevelBtn.blur();
+          loadLevel(state.level + 1, true);
+        });
+
+        restartBtn.addEventListener("click", () => {
+          restartBtn.blur();
+          restartCurrentLevel();
+        });
+
+        soundToggleBtn.addEventListener("click", () => {
+          soundToggleBtn.blur();
+          audio.enabled = !audio.enabled;
+          soundToggleBtn.textContent = audio.enabled ? "音效: 开" : "音效: 关";
+          if (audio.enabled) audio.playLaser();
+        });
+
+        modalPrimaryBtn.addEventListener("click", () => {
+          modalPrimaryBtn.blur();
+          audio.ensureContext();
+          if (state.mode === "BRIEFING") {
+            loadLevel(state.level, true);
+          } else if (state.mode === "LEVEL_CLEAR") {
+            loadLevel(state.level + 1, true);
+          }
+        });
+
+        modalSecondaryBtn.addEventListener("click", () => {
+          modalSecondaryBtn.blur();
+          loadLevel(state.level, true);
+        });
+
+        /* =========================================================
+           13. Boot Sequence
+           ========================================================= */
+        resizeCanvas();
+        loadLevel(1, false);
+        requestAnimationFrame(gameLoop);
+      })();
+    </script>
+  </body>
+</html>

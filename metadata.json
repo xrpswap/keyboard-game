@@ -1,0 +1,6 @@
+{
+  "name": "Star Keyboard Defender",
+  "description": "星际键盘守护者 — 零基础盲打教学科幻太空网页游戏",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
