@@ -439,12 +439,12 @@
       }
 
       .modal-word-review {
-        margin-bottom: 16px;
-        padding: 10px 12px;
+        margin-bottom: 12px;
+        padding: 9px 12px;
         background: #091020;
         border: 1px solid var(--border-hairline);
         border-radius: 8px;
-        max-height: 132px;
+        max-height: 108px;
         overflow-y: auto;
       }
 
@@ -452,13 +452,13 @@
         font-size: 12px;
         font-weight: 700;
         color: var(--accent-cyan);
-        margin-bottom: 8px;
+        margin-bottom: 6px;
       }
 
       .modal-review-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px 14px;
+        gap: 5px 14px;
       }
 
       .modal-review-item {
@@ -492,7 +492,7 @@
         background: rgba(4, 7, 17, 0.72);
         backdrop-filter: blur(6px);
         z-index: 15;
-        padding: 16px;
+        padding: 12px 16px;
       }
 
       .overlay-backdrop.hidden {
@@ -501,8 +501,10 @@
 
       .modal-card {
         width: 100%;
-        max-width: 480px;
-        padding: 24px 28px;
+        max-width: 500px;
+        max-height: 100%;
+        overflow-y: auto;
+        padding: 20px 24px;
         background: #0f172a;
         border: 1px solid rgba(56, 189, 248, 0.28);
         border-radius: 12px;
@@ -513,30 +515,30 @@
         font-size: 12px;
         font-weight: 700;
         color: var(--accent-cyan);
-        margin-bottom: 6px;
+        margin-bottom: 4px;
       }
 
       .modal-title {
-        font-size: 22px;
+        font-size: 21px;
         font-weight: 700;
         color: var(--text-primary);
-        margin-bottom: 10px;
+        margin-bottom: 8px;
         line-height: 1.3;
       }
 
       .modal-desc {
-        font-size: 14px;
-        line-height: 1.65;
+        font-size: 13.5px;
+        line-height: 1.6;
         color: var(--text-secondary);
-        margin-bottom: 18px;
+        margin-bottom: 14px;
       }
 
       .modal-stats-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 12px;
-        padding: 12px 14px;
-        margin-bottom: 18px;
+        padding: 10px 14px;
+        margin-bottom: 12px;
         background: #091020;
         border: 1px solid var(--border-hairline);
         border-radius: 8px;
@@ -546,23 +548,79 @@
       .modal-stat-label {
         font-size: 11.5px;
         color: var(--text-muted);
-        margin-bottom: 3px;
+        margin-bottom: 2px;
       }
 
       .modal-stat-value {
         font-family: var(--font-mono);
-        font-size: 16px;
+        font-size: 15.5px;
         font-weight: 700;
         color: var(--text-primary);
       }
 
-      .next-unlock-note {
+      .modal-score-compare {
         padding: 10px 12px;
-        margin-bottom: 18px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        background: rgba(56, 189, 248, 0.08);
+      }
+
+      .modal-score-compare.is-up {
+        border-color: rgba(52, 211, 153, 0.45);
+        background: rgba(16, 185, 129, 0.11);
+      }
+
+      .modal-score-compare.is-down {
+        border-color: rgba(251, 191, 36, 0.45);
+        background: rgba(245, 158, 11, 0.11);
+      }
+
+      .score-compare-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12.5px;
+        color: #cbd5e1;
+        margin-bottom: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .score-compare-badge {
+        font-weight: 700;
+        font-family: var(--font-mono);
+      }
+
+      .modal-score-compare.is-up .score-compare-badge {
+        color: #34d399;
+      }
+
+      .modal-score-compare.is-down .score-compare-badge {
+        color: #fbbf24;
+      }
+
+      .score-compare-msg {
+        font-size: 14px;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+
+      .modal-score-compare.is-up .score-compare-msg {
+        color: #6ee7b7;
+      }
+
+      .modal-score-compare.is-down .score-compare-msg {
+        color: #fde68a;
+      }
+
+      .next-unlock-note {
+        padding: 9px 12px;
+        margin-bottom: 14px;
         border-radius: 8px;
         background: rgba(56, 189, 248, 0.08);
         border: 1px solid rgba(56, 189, 248, 0.2);
-        font-size: 13px;
+        font-size: 12.5px;
         color: #bae6fd;
         line-height: 1.5;
       }
@@ -987,13 +1045,20 @@
                 <div id="modalAcc" class="modal-stat-value">100%</div>
               </div>
               <div>
-                <div class="modal-stat-label">实时速度</div>
+                <div class="modal-stat-label">本关速度</div>
                 <div id="modalWpm" class="modal-stat-value">0 WPM</div>
               </div>
               <div>
-                <div class="modal-stat-label">当前总得分</div>
+                <div id="modalScoreLabel" class="modal-stat-label">本关得分</div>
                 <div id="modalScore" class="modal-stat-value">0</div>
               </div>
+            </div>
+            <div id="modalScoreCompare" class="modal-score-compare" style="display: none">
+              <div class="score-compare-row">
+                <span id="scoreCompareDetail"></span>
+                <span id="scoreCompareBadge" class="score-compare-badge"></span>
+              </div>
+              <div id="scoreCompareMsg" class="score-compare-msg"></div>
             </div>
             <div id="modalWordReview" class="modal-word-review" style="display: none">
               <div class="modal-review-title">本关击落词汇回顾（沪教版小学英语）</div>
@@ -1374,7 +1439,28 @@
           { en: "wash hands", zh: "洗手", grade: "沪教版 2A" },
           { en: "read a book", zh: "看书", grade: "沪教版 2A" },
           { en: "big panda", zh: "大熊猫", grade: "沪教版 1B" },
-          { en: "clean room", zh: "打扫房间", grade: "沪教版 3A" }
+          { en: "clean room", zh: "打扫房间", grade: "沪教版 3A" },
+          { en: "good afternoon", zh: "下午好", grade: "沪教版 1A" },
+          { en: "good evening", zh: "晚上好", grade: "沪教版 2A" },
+          { en: "drink water", zh: "喝水", grade: "沪教版 2B" },
+          { en: "open the door", zh: "打开门", grade: "沪教版 2A" },
+          { en: "close the box", zh: "合上盒子", grade: "沪教版 3A" },
+          { en: "look at me", zh: "看着我", grade: "沪教版 1A" },
+          { en: "stand up", zh: "起立", grade: "沪教版 1B" },
+          { en: "sit down", zh: "坐下", grade: "沪教版 1B" },
+          { en: "pencil box", zh: "铅笔盒", grade: "沪教版 1A" },
+          { en: "school bus", zh: "校车", grade: "沪教版 2B" },
+          { en: "green tree", zh: "绿树", grade: "沪教版 2A" },
+          { en: "yellow duck", zh: "小黄鸭", grade: "沪教版 1B" },
+          { en: "orange juice", zh: "橙汁", grade: "沪教版 1B" },
+          { en: "white sheep", zh: "白绵羊", grade: "沪教版 1B" },
+          { en: "sunny day", zh: "晴天", grade: "沪教版 2B" },
+          { en: "rainy day", zh: "雨天", grade: "沪教版 2B" },
+          { en: "have lunch", zh: "吃午饭", grade: "沪教版 4B" },
+          { en: "watch tv", zh: "看电视", grade: "沪教版 4B" },
+          { en: "brush teeth", zh: "刷牙", grade: "沪教版 4B" },
+          { en: "sing a song", zh: "唱首歌", grade: "沪教版 1A" },
+          { en: "draw a star", zh: "画颗星星", grade: "沪教版 2A" }
         ];
 
         const PROPER_NOUN_BANK_L10 = [
@@ -1389,13 +1475,35 @@
           { en: "Saturday", zh: "星期六", grade: "沪教版 4B" },
           { en: "Sunday", zh: "星期日", grade: "沪教版 4B" },
           { en: "January", zh: "一月", grade: "沪教版 4B" },
+          { en: "February", zh: "二月", grade: "沪教版 4B" },
+          { en: "March", zh: "三月", grade: "沪教版 4B" },
+          { en: "April", zh: "四月", grade: "沪教版 4B" },
+          { en: "August", zh: "八月", grade: "沪教版 4B" },
+          { en: "September", zh: "九月", grade: "沪教版 4B" },
+          { en: "October", zh: "十月", grade: "沪教版 4B" },
+          { en: "November", zh: "十一月", grade: "沪教版 4B" },
+          { en: "December", zh: "十二月", grade: "沪教版 4B" },
           { en: "May Day", zh: "五一劳动节", grade: "沪教版 5A" },
           { en: "Alice", zh: "爱丽丝（课本主角）", grade: "沪教版 1A" },
           { en: "Peter", zh: "彼得（课本主角）", grade: "沪教版 2A" },
           { en: "Kitty", zh: "基蒂（课本主角）", grade: "沪教版 1A" },
           { en: "Danny", zh: "丹尼（课本主角）", grade: "沪教版 1A" },
+          { en: "Eddie", zh: "埃迪（课本主角）", grade: "沪教版 1A" },
+          { en: "Ben", zh: "本（课本主角）", grade: "沪教版 2A" },
+          { en: "Jill", zh: "吉尔（课本主角）", grade: "沪教版 3A" },
+          { en: "Joe", zh: "乔（课本主角）", grade: "沪教版 3A" },
           { en: "Pudong", zh: "浦东", grade: "沪教版拓展" },
-          { en: "Beijing", zh: "北京", grade: "沪教版 3B" }
+          { en: "Beijing", zh: "北京", grade: "沪教版 3B" },
+          { en: "London", zh: "伦敦", grade: "沪教版 5B" },
+          { en: "Paris", zh: "巴黎", grade: "沪教版 5B" },
+          { en: "Tokyo", zh: "东京", grade: "沪教版 5B" },
+          { en: "Chinese", zh: "语文/汉语", grade: "沪教版 4B" },
+          { en: "Maths", zh: "数学", grade: "沪教版 4B" },
+          { en: "Music", zh: "音乐课", grade: "沪教版 4B" },
+          { en: "Science", zh: "科学课", grade: "沪教版 4B" },
+          { en: "Christmas", zh: "圣诞节", grade: "沪教版 4B" },
+          { en: "Spring", zh: "春季", grade: "沪教版 4B" },
+          { en: "Earth", zh: "地球", grade: "沪教版 5B" }
         ];
 
         const COMMAND_BANK_L11_NO_NUM = [
@@ -1533,6 +1641,8 @@
               showFingerColors: true,
               hintMode: "always",
               nextNote: "第 7 关起进入无尽进阶模式：隐藏手指颜色边框，出现中年级小学单词，且连错 3 次将重置单词进度！",
+              bank: WORD_BANK_L6,
+              deckKey: "L6",
               generator: () => pickRandom(WORD_BANK_L6)
             };
           }
@@ -1557,6 +1667,8 @@
               showFingerColors: false,
               hintMode: "always",
               nextNote: "第 8 关升级：5~7 字母小学进阶词汇，且敌机出现 1.5 秒后键盘才亮灯提示！",
+              bank: WORD_BANK_L7,
+              deckKey: "L7",
               generator: () => pickRandom(WORD_BANK_L7)
             };
           }
@@ -1575,6 +1687,8 @@
               showFingerColors: false,
               hintMode: "delayed",
               nextNote: "第 9 关升级：完全关闭目标亮灯提示，并解锁空格键（Space）小学英语短语！",
+              bank: WORD_BANK_L8,
+              deckKey: "L8",
               generator: () => pickRandom(WORD_BANK_L8)
             };
           }
@@ -1593,6 +1707,8 @@
               showFingerColors: false,
               hintMode: "none",
               nextNote: "第 10 关升级：解锁 Shift 大小写切换，拼写星期/地点与课本人物专有名词！",
+              bank: PHRASE_BANK_L9,
+              deckKey: "L9",
               generator: () => pickRandom(PHRASE_BANK_L9)
             };
           }
@@ -1613,11 +1729,14 @@
               nextNote: includeNumbers
                 ? "第 11 关升级：解锁数字键 0-9 与基础标点（. , ?），迎接小学英语日常句型！"
                 : "第 11 关升级：解锁基础标点（. , ?），迎接完整小学英语句型！（数字练习默认关闭，可在右上角随时开启）",
+              bank: PROPER_NOUN_BANK_L10,
+              deckKey: "L10",
               generator: () => pickRandom(PROPER_NOUN_BANK_L10)
             };
           }
 
           // Level 11+ Endless
+          const l11Bank = includeNumbers ? COMMAND_BANK_L11_WITH_NUM : COMMAND_BANK_L11_NO_NUM;
           return {
             level,
             name: "无尽星域 · 句型指令",
@@ -1635,12 +1754,25 @@
             showFingerColors: false,
             hintMode: "none",
             nextNote: `第 ${level + 1} 关速度将继续提升 8%，本关需击毁 ${targetKills + 2} 个目标！`,
-            generator: () => pickRandom(includeNumbers ? COMMAND_BANK_L11_WITH_NUM : COMMAND_BANK_L11_NO_NUM)
+            bank: l11Bank,
+            deckKey: includeNumbers ? "L11_NUM" : "L11_NONUM",
+            generator: () => pickRandom(l11Bank)
           };
         }
 
         function pickRandom(arr) {
           return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(arr) {
+          const copy = arr.slice();
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = copy[i];
+            copy[i] = copy[j];
+            copy[j] = tmp;
+          }
+          return copy;
         }
 
         /* =========================================================
@@ -1741,7 +1873,12 @@
         const modalStatsGrid = document.getElementById("modalStatsGrid");
         const modalAcc = document.getElementById("modalAcc");
         const modalWpm = document.getElementById("modalWpm");
+        const modalScoreLabel = document.getElementById("modalScoreLabel");
         const modalScore = document.getElementById("modalScore");
+        const modalScoreCompare = document.getElementById("modalScoreCompare");
+        const scoreCompareDetail = document.getElementById("scoreCompareDetail");
+        const scoreCompareBadge = document.getElementById("scoreCompareBadge");
+        const scoreCompareMsg = document.getElementById("scoreCompareMsg");
         const modalWordReview = document.getElementById("modalWordReview");
         const modalReviewGrid = document.getElementById("modalReviewGrid");
         const nextUnlockNote = document.getElementById("nextUnlockNote");
@@ -1771,6 +1908,14 @@
           kills: 0,
           score: 0,
           levelStartScore: 0,
+          roundHitsScore: 0,
+          roundKeystrokes: 0,
+          roundCorrectKeystrokes: 0,
+          roundTypingMs: 0,
+          lastScoreByLevel: {},
+          speedMultiplierByLevel: {},
+          roundByLevel: {},
+          wordDecks: {},
           totalKeystrokes: 0,
           correctKeystrokes: 0,
           activeTypingMs: 0,
@@ -1868,19 +2013,21 @@
           }, duration);
         }
 
-        function getAccuracyPercent() {
-          if (state.totalKeystrokes === 0) return 100;
-          return Math.round((state.correctKeystrokes / state.totalKeystrokes) * 100);
+        function getAccuracyPercent(correct = state.correctKeystrokes, total = state.totalKeystrokes) {
+          if (total === 0) return 100;
+          return Math.round((correct / total) * 100);
         }
 
-        function getCurrentWpm() {
-          if (state.correctKeystrokes === 0 || state.activeTypingMs < 1500) return 0;
-          const minutes = state.activeTypingMs / 60000;
-          return Math.round((state.correctKeystrokes / 5) / minutes);
+        function getCurrentWpm(correct = state.correctKeystrokes, elapsedMs = state.activeTypingMs) {
+          if (correct === 0 || elapsedMs < 1500) return 0;
+          const minutes = elapsedMs / 60000;
+          return Math.round((correct / 5) / minutes);
         }
 
         function updateHUD() {
           const cfg = state.config;
+          const speedMult = state.speedMultiplierByLevel[state.level] || 1;
+          const roundNum = state.roundByLevel[state.level] || 1;
           hudLevel.textContent = String(state.level);
           hudProgress.textContent = `${state.kills} / ${cfg.targetKills}`;
           const pct = Math.min(100, (state.kills / cfg.targetKills) * 100);
@@ -1889,7 +2036,10 @@
           hudAccuracy.textContent = `${getAccuracyPercent()}%`;
           hudWpm.textContent = `${getCurrentWpm()} WPM`;
 
-          guidanceStage.textContent = `第 ${cfg.level} 关 · ${cfg.name}`;
+          guidanceStage.textContent =
+            speedMult > 1
+              ? `第 ${cfg.level} 关 · ${cfg.name} (第 ${roundNum} 轮 · ${speedMult.toFixed(2)}x 速)`
+              : `第 ${cfg.level} 关 · ${cfg.name}`;
           guidanceText.textContent = cfg.guide;
 
           // Update keyboard visual rules
@@ -1924,22 +2074,12 @@
           }
         }
 
-        function triggerEncouragement(phrase, toastText, toastVariant, delayMs = 0) {
-          if (!state.encourageEnabled) return;
-          const now = performance.now();
-          if (now - state.lastEncourageTime < ENCOURAGE_COOLDOWN_MS) return;
-
-          state.lastEncourageTime = now;
-          if (toastText) {
-            showToast(toastText, toastVariant, 2000);
-          }
-
-          if (typeof window.speechSynthesis === "undefined") return;
+        function speakChineseFeedback(phrase, delayMs = 0) {
+          if (!state.encourageEnabled || typeof window.speechSynthesis === "undefined") return;
           if (state.encourageDelayTimer) {
             clearTimeout(state.encourageDelayTimer);
             state.encourageDelayTimer = null;
           }
-
           const runSpeak = () => {
             if (!state.encourageEnabled) return;
             try {
@@ -1967,6 +2107,18 @@
               // Ignore
             }
           }
+        }
+
+        function triggerEncouragement(phrase, toastText, toastVariant, delayMs = 0) {
+          if (!state.encourageEnabled) return;
+          const now = performance.now();
+          if (now - state.lastEncourageTime < ENCOURAGE_COOLDOWN_MS) return;
+
+          state.lastEncourageTime = now;
+          if (toastText) {
+            showToast(toastText, toastVariant, 2000);
+          }
+          speakChineseFeedback(phrase, delayMs);
         }
 
         function updateWordFocusCard() {
@@ -2012,11 +2164,28 @@
         /* =========================================================
            8. Level Loading & Enemy Spawning
            ========================================================= */
-        function loadLevel(levelNum, startImmediately = true) {
+        function loadLevel(levelNum, startImmediately = true, options = {}) {
+          const { keepChallengeSpeed = false } = options;
           state.level = Math.max(1, levelNum);
+          if (!keepChallengeSpeed) {
+            state.speedMultiplierByLevel[state.level] = 1;
+            state.roundByLevel[state.level] = 1;
+          } else {
+            if (!state.speedMultiplierByLevel[state.level]) {
+              state.speedMultiplierByLevel[state.level] = 1;
+            }
+            if (!state.roundByLevel[state.level]) {
+              state.roundByLevel[state.level] = 1;
+            }
+          }
+
           state.config = getLevelConfig(state.level, state.includeNumbers);
           state.kills = 0;
           state.levelStartScore = state.score;
+          state.roundHitsScore = 0;
+          state.roundKeystrokes = 0;
+          state.roundCorrectKeystrokes = 0;
+          state.roundTypingMs = 0;
           state.enemies = [];
           state.learnedWords = [];
           state.consecutiveKills = 0;
@@ -2040,9 +2209,19 @@
             spawnEnemy();
           } else {
             state.mode = "BRIEFING";
+            modalScoreCompare.style.display = "none";
             modalWordReview.style.display = "none";
             modalOverlay.classList.remove("hidden");
           }
+        }
+
+        function replayFasterLevel() {
+          const curMult = state.speedMultiplierByLevel[state.level] || 1;
+          const nextMult = Math.min(2.0, Number((curMult * 1.12).toFixed(2)));
+          state.speedMultiplierByLevel[state.level] = nextMult;
+          state.roundByLevel[state.level] = (state.roundByLevel[state.level] || 1) + 1;
+          loadLevel(state.level, true, { keepChallengeSpeed: true });
+          showToast(`第 ${state.level} 关加速挑战开始（${nextMult.toFixed(2)}x 速 · 已更换新单词）`, "info", 2200);
         }
 
         function restartCurrentLevel() {
@@ -2052,8 +2231,39 @@
             state.correctKeystrokes = 0;
             state.activeTypingMs = 0;
           }
-          loadLevel(state.level, true);
+          loadLevel(state.level, true, { keepChallengeSpeed: false });
           showToast(`第 ${state.level} 关已重新开始`, "info", 1500);
+        }
+
+        function drawFromLevelDeck(cfg, existingFirstChars) {
+          if (!cfg.bank || !cfg.deckKey) {
+            const raw = cfg.generator();
+            return typeof raw === "string"
+              ? { en: raw, zh: "", grade: "" }
+              : { en: raw.en, zh: raw.zh || "", grade: raw.grade || "" };
+          }
+
+          let deck = state.wordDecks[cfg.deckKey];
+          if (!deck || deck.length === 0) {
+            const usedInRound = new Set([
+              ...state.learnedWords.map((w) => w.en),
+              ...state.enemies.map((e) => e.text)
+            ]);
+            const freshPool = cfg.bank.filter((item) => !usedInRound.has(item.en));
+            deck = shuffleArray(freshPool.length > 0 ? freshPool : cfg.bank);
+            state.wordDecks[cfg.deckKey] = deck;
+          }
+
+          // Prefer an item whose starting character does not collide with active enemies
+          let pickIdx = deck.findIndex((item) => {
+            const firstKey = cfg.caseSensitive ? item.en[0] : item.en[0].toLowerCase();
+            return !existingFirstChars.has(firstKey);
+          });
+          if (pickIdx === -1) {
+            pickIdx = 0;
+          }
+          const [chosen] = deck.splice(pickIdx, 1);
+          return { en: chosen.en, zh: chosen.zh || "", grade: chosen.grade || "" };
         }
 
         function spawnEnemy() {
@@ -2061,24 +2271,16 @@
           if (state.enemies.length >= cfg.maxEnemies) return;
           if (state.kills + state.enemies.length >= cfg.targetKills) return;
 
-          const pickWordEntry = () => {
-            const raw = cfg.generator();
-            return typeof raw === "string"
-              ? { en: raw, zh: "", grade: "" }
-              : { en: raw.en, zh: raw.zh || "", grade: raw.grade || "" };
-          };
-
-          // Avoid duplicate starting letters on screen when multi-enemy is active so target locking stays unambiguous
-          let entry = pickWordEntry();
           const existingFirstChars = new Set(
             state.enemies.map((e) => (cfg.caseSensitive ? e.text[0] : e.text[0].toLowerCase()))
           );
-          for (let attempt = 0; attempt < 12; attempt++) {
-            const candidate = pickWordEntry();
-            const firstKey = cfg.caseSensitive ? candidate.en[0] : candidate.en[0].toLowerCase();
-            if (!existingFirstChars.has(firstKey)) {
-              entry = candidate;
-              break;
+
+          let entry = drawFromLevelDeck(cfg, existingFirstChars);
+          if (!cfg.bank) {
+            for (let attempt = 0; attempt < 12; attempt++) {
+              const firstKey = cfg.caseSensitive ? entry.en[0] : entry.en[0].toLowerCase();
+              if (!existingFirstChars.has(firstKey)) break;
+              entry = drawFromLevelDeck(cfg, existingFirstChars);
             }
           }
 
@@ -2094,6 +2296,7 @@
             x = marginX + Math.random() * usableW;
           }
 
+          const speedMult = state.speedMultiplierByLevel[state.level] || 1;
           const isWord = text.length > 1;
           const enemy = {
             id: state.enemyIdSeq++,
@@ -2104,7 +2307,7 @@
             consecutiveErrors: 0,
             x,
             y: -36,
-            vy: cfg.speed * (0.94 + Math.random() * 0.14),
+            vy: cfg.speed * speedMult * (0.94 + Math.random() * 0.14),
             isWord,
             spawnTime: performance.now(),
             hitFlash: 0,
@@ -2197,6 +2400,7 @@
         function handleValidCharacterInput(char, code) {
           const cfg = state.config;
           state.totalKeystrokes++;
+          state.roundKeystrokes++;
 
           let target = null;
           if (state.lockedEnemyId !== null) {
@@ -2237,6 +2441,7 @@
 
         function onCorrectHit(target, code) {
           state.correctKeystrokes++;
+          state.roundCorrectKeystrokes++;
           state.consecutiveMistypes = 0;
           state.superHintActive = false;
           target.consecutiveErrors = 0;
@@ -2270,6 +2475,7 @@
           } else {
             audio.playLaser();
             state.score += 5;
+            state.roundHitsScore += 5;
           }
 
           updateHUD();
@@ -2345,6 +2551,7 @@
           state.consecutiveKills++;
           const points = target.text.length * 10 + (state.level >= 7 ? 15 : 0);
           state.score += points;
+          state.roundHitsScore += points;
           state.kills++;
 
           if (state.consecutiveKills >= 3 && state.kills < state.config.targetKills) {
@@ -2393,13 +2600,84 @@
           clearTargetHighlights();
           updateWordFocusCard();
 
-          modalKicker.textContent = `第 ${state.level} 关任务完成 · ${state.config.name}`;
-          modalTitle.textContent = "星域防线已肃清！";
-          modalDesc.textContent = `你成功拦截了全部 ${state.config.targetKills} 个目标，盲打肌肉记忆正在稳步建立。`;
+          const roundAcc = getAccuracyPercent(state.roundCorrectKeystrokes, state.roundKeystrokes);
+          const roundWpm = getCurrentWpm(state.roundCorrectKeystrokes, state.roundTypingMs);
+          const perfBonus = Math.round(roundWpm * 5 + roundAcc * 2);
+          const roundScore = state.roundHitsScore + perfBonus;
+          state.score += perfBonus;
+          updateHUD();
+
+          const isChallengeLevel = state.level >= 6 && state.level <= 10;
+          const roundNum = state.roundByLevel[state.level] || 1;
+          const curSpeedMult = state.speedMultiplierByLevel[state.level] || 1;
+
+          modalKicker.textContent = isChallengeLevel
+            ? `第 ${state.level} 关第 ${roundNum} 轮完成（${curSpeedMult.toFixed(2)}x 速）· ${state.config.name}`
+            : `第 ${state.level} 关任务完成 · ${state.config.name}`;
           modalStatsGrid.style.display = "grid";
-          modalAcc.textContent = `${getAccuracyPercent()}%`;
-          modalWpm.textContent = `${getCurrentWpm()} WPM`;
-          modalScore.textContent = String(state.score);
+          modalAcc.textContent = `${roundAcc}%`;
+          modalWpm.textContent = `${roundWpm} WPM`;
+
+          if (isChallengeLevel) {
+            modalTitle.textContent = "本关完成 · 挑战更快速度吧！";
+            modalDesc.textContent = `你成功拦截了本轮全部 ${state.config.targetKills} 个目标。本关已记录得分，按 Enter 键将在当前第 ${state.level} 关提速并更换新单词巩固记忆；如需前往下一关，请手动点击下方按钮。`;
+            modalScoreLabel.textContent = "本关得分";
+            modalScore.textContent = String(roundScore);
+
+            const prevScore = state.lastScoreByLevel[state.level];
+            modalScoreCompare.classList.remove("is-up", "is-down");
+            modalScoreCompare.style.display = "block";
+
+            if (prevScore === undefined) {
+              scoreCompareDetail.textContent = `首次完成第 ${state.level} 关 · 已记录本关成绩 ${roundScore} 分`;
+              scoreCompareBadge.textContent = "新纪录";
+              scoreCompareMsg.textContent = "挑战更快速度吧！";
+              modalScoreCompare.classList.add("is-up");
+            } else if (roundScore > prevScore) {
+              const diff = roundScore - prevScore;
+              scoreCompareDetail.textContent = `本次得分 ${roundScore} 分 · 上次 ${prevScore} 分`;
+              scoreCompareBadge.textContent = `上升 +${diff}`;
+              scoreCompareMsg.textContent = "太棒了，继续挑战吧";
+              modalScoreCompare.classList.add("is-up");
+              speakChineseFeedback("太棒了，继续挑战吧", 650);
+            } else if (roundScore < prevScore) {
+              const diff = prevScore - roundScore;
+              scoreCompareDetail.textContent = `本次得分 ${roundScore} 分 · 上次 ${prevScore} 分`;
+              scoreCompareBadge.textContent = `下降 -${diff}`;
+              scoreCompareMsg.textContent = "下次要努力超过哦";
+              modalScoreCompare.classList.add("is-down");
+              speakChineseFeedback("下次要努力超过哦", 650);
+            } else {
+              scoreCompareDetail.textContent = `本次得分 ${roundScore} 分 · 与上次 ${prevScore} 分持平`;
+              scoreCompareBadge.textContent = "持平 ±0";
+              scoreCompareMsg.textContent = "太棒了，继续挑战吧";
+              modalScoreCompare.classList.add("is-up");
+              speakChineseFeedback("太棒了，继续挑战吧", 650);
+            }
+
+            state.lastScoreByLevel[state.level] = roundScore;
+
+            const nextMult = Math.min(2.0, Number((curSpeedMult * 1.12).toFixed(2)));
+            nextUnlockNote.style.display = "block";
+            nextUnlockNote.textContent = `提示：按 Enter 留在第 ${state.level} 关（速度升至 ${nextMult.toFixed(2)}x 并更换单词），或手动点击“进入第 ${state.level + 1} 关”。`;
+
+            modalSecondaryBtn.style.display = "inline-flex";
+            modalSecondaryBtn.textContent = `进入第 ${state.level + 1} 关`;
+            modalPrimaryBtn.textContent = "挑战更快速度吧 (Enter)";
+          } else {
+            modalTitle.textContent = "星域防线已肃清！";
+            modalDesc.textContent = `你成功拦截了全部 ${state.config.targetKills} 个目标，盲打肌肉记忆正在稳步建立。`;
+            modalScoreLabel.textContent = "当前总得分";
+            modalScore.textContent = String(state.score);
+            modalScoreCompare.style.display = "none";
+
+            nextUnlockNote.style.display = "block";
+            nextUnlockNote.textContent = state.config.nextNote;
+
+            modalSecondaryBtn.style.display = "inline-flex";
+            modalSecondaryBtn.textContent = "重玩本关";
+            modalPrimaryBtn.textContent = `进入第 ${state.level + 1} 关 (Enter)`;
+          }
 
           if (state.learnedWords.length > 0) {
             modalReviewGrid.textContent = "";
@@ -2421,12 +2699,6 @@
             modalWordReview.style.display = "none";
           }
 
-          nextUnlockNote.style.display = "block";
-          nextUnlockNote.textContent = state.config.nextNote;
-
-          modalSecondaryBtn.style.display = "inline-flex";
-          modalSecondaryBtn.textContent = "重玩本关";
-          modalPrimaryBtn.textContent = `进入第 ${state.level + 1} 关 (Enter)`;
           modalOverlay.classList.remove("hidden");
         }
 
@@ -2501,6 +2773,7 @@
           if (state.mode !== "PLAYING") return;
 
           state.activeTypingMs += dt * 1000;
+          state.roundTypingMs += dt * 1000;
 
           // Spawn new enemies if room
           if (
@@ -3088,13 +3361,22 @@
           if (state.mode === "BRIEFING") {
             loadLevel(state.level, true);
           } else if (state.mode === "LEVEL_CLEAR") {
-            loadLevel(state.level + 1, true);
+            if (state.level >= 6 && state.level <= 10) {
+              replayFasterLevel();
+            } else {
+              loadLevel(state.level + 1, true);
+            }
           }
         });
 
         modalSecondaryBtn.addEventListener("click", () => {
           modalSecondaryBtn.blur();
-          loadLevel(state.level, true);
+          audio.ensureContext();
+          if (state.mode === "LEVEL_CLEAR" && state.level >= 6 && state.level <= 10) {
+            loadLevel(state.level + 1, true);
+          } else {
+            loadLevel(state.level, true);
+          }
         });
 
         /* =========================================================
