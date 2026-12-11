@@ -355,7 +355,7 @@
 
       .capslock-tip {
         position: absolute;
-        top: 52px;
+        top: 108px;
         left: 50%;
         transform: translateX(-50%);
         padding: 4px 12px;
@@ -372,6 +372,114 @@
 
       .capslock-tip.visible {
         display: block;
+      }
+
+      /* Active Target Word & Chinese Meaning Banner */
+      .word-focus-card {
+        position: absolute;
+        top: 52px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: none;
+        align-items: center;
+        gap: 14px;
+        padding: 8px 18px;
+        background: rgba(11, 17, 33, 0.9);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 10px;
+        backdrop-filter: blur(8px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+        pointer-events: none;
+        z-index: 7;
+        white-space: nowrap;
+      }
+
+      .word-focus-card.visible {
+        display: flex;
+      }
+
+      .word-focus-tag {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--accent-cyan);
+      }
+
+      .word-focus-en {
+        font-family: var(--font-mono);
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .word-focus-en .wf-done {
+        color: var(--accent-emerald);
+      }
+
+      .word-focus-en .wf-next {
+        color: #38bdf8;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .word-focus-en .wf-rest {
+        color: #f8fafc;
+      }
+
+      .word-focus-zh {
+        font-size: 16px;
+        font-weight: 700;
+        color: #fde68a;
+        padding-left: 12px;
+        border-left: 1px solid var(--border-hairline);
+      }
+
+      .word-focus-grade {
+        font-size: 11.5px;
+        color: var(--text-muted);
+      }
+
+      .modal-word-review {
+        margin-bottom: 16px;
+        padding: 10px 12px;
+        background: #091020;
+        border: 1px solid var(--border-hairline);
+        border-radius: 8px;
+        max-height: 132px;
+        overflow-y: auto;
+      }
+
+      .modal-review-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent-cyan);
+        margin-bottom: 8px;
+      }
+
+      .modal-review-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 14px;
+      }
+
+      .modal-review-item {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12.5px;
+        border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+        padding-bottom: 3px;
+      }
+
+      .modal-review-en {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: #e2e8f0;
+      }
+
+      .modal-review-zh {
+        color: #fde68a;
+        text-align: right;
       }
 
       /* Overlays (Briefing & Level Clear) */
@@ -766,15 +874,21 @@
         }
       }
 
-      @media (max-width: 1024px) {
+      @media (max-width: 1320px) {
         .hud-subtitle {
           display: none;
         }
+      }
+
+      @media (max-width: 1080px) {
         .hud-metrics {
-          gap: 12px;
+          gap: 10px;
         }
         .progress-track {
-          width: 48px;
+          width: 44px;
+        }
+        .btn-hud {
+          padding: 0 8px;
         }
       }
     </style>
@@ -830,6 +944,9 @@
         </div>
 
         <div class="hud-actions">
+          <button id="numberToggleBtn" class="btn-hud" type="button" title="是否在第 11 关起加入 0-9 数字练习（默认关闭，仅练字母与标点）">数字: 关</button>
+          <button id="encourageToggleBtn" class="btn-hud" type="button" title="连续击落或失误时语音鼓励（间隔防刷屏）">鼓励: 开</button>
+          <button id="speechToggleBtn" class="btn-hud" type="button" title="击落单词后自动朗读英文">朗读: 开</button>
           <button id="soundToggleBtn" class="btn-hud" type="button">音效: 开</button>
           <button id="restartBtn" class="btn-hud btn-restart" type="button">重新开始</button>
         </div>
@@ -845,6 +962,13 @@
           <span id="guidanceText">请将左手食指放在有凸起横杠的 F 键，右手食指放在 J 键上</span>
         </div>
 
+        <div id="wordFocusCard" class="word-focus-card" aria-live="polite">
+          <span class="word-focus-tag">正在击落</span>
+          <span id="wordFocusEn" class="word-focus-en"></span>
+          <span id="wordFocusZh" class="word-focus-zh"></span>
+          <span id="wordFocusGrade" class="word-focus-grade"></span>
+        </div>
+
         <div id="capslockTip" class="capslock-tip">提示：检测到 CapsLock 大写锁定已开启，可能影响大小写匹配</div>
         <div id="toastNotice" class="toast-notice"></div>
 
@@ -855,7 +979,7 @@
             <h1 id="modalTitle" class="modal-title">欢迎来到《星际键盘守护者》</h1>
             <p id="modalDesc" class="modal-desc">
               请将双手食指轻放在键盘中排带有凸起横杠的 <strong>F</strong> 键与 <strong>J</strong> 键上。
-              前 6 关拥有手指色标与按键亮灯提示，按错不扣分，敌机触底也会被能量护盾温柔弹回，放心练习！
+              前 6 关拥有手指色标与按键亮灯提示，按错不扣分，敌机触底也会被能量护盾温柔弹回；第 6 关起融入上海小学英语词汇与中文释义，边练盲打边记单词！
             </p>
             <div id="modalStatsGrid" class="modal-stats-grid" style="display: none">
               <div>
@@ -870,6 +994,10 @@
                 <div class="modal-stat-label">当前总得分</div>
                 <div id="modalScore" class="modal-stat-value">0</div>
               </div>
+            </div>
+            <div id="modalWordReview" class="modal-word-review" style="display: none">
+              <div class="modal-review-title">本关击落词汇回顾（沪教版小学英语）</div>
+              <div id="modalReviewGrid" class="modal-review-grid"></div>
             </div>
             <div id="nextUnlockNote" class="next-unlock-note" style="display: none"></div>
             <div class="modal-actions">
@@ -1104,45 +1232,208 @@
           "EEEEETTTTAAAOOOIINNNSSSRRRHHHLLDDCCUUMMFFPPGGWWYYBBVKJXQZ";
 
         const WORD_BANK_L6 = [
-          "THE", "AND", "YOU", "STAR", "CODE", "PLAY", "TIME", "GOOD",
-          "SHIP", "FAST", "HOME", "KEYS", "MOON", "JUMP", "FIRE", "WIND",
-          "GAME", "HERO", "FUEL", "BEAM", "VOID", "WARP", "CORE", "NOVA"
+          { en: "eye", zh: "眼睛", grade: "沪教版 1A" },
+          { en: "ear", zh: "耳朵", grade: "沪教版 1A" },
+          { en: "nose", zh: "鼻子", grade: "沪教版 1A" },
+          { en: "face", zh: "脸", grade: "沪教版 1A" },
+          { en: "book", zh: "书", grade: "沪教版 1A" },
+          { en: "bag", zh: "书包", grade: "沪教版 1A" },
+          { en: "pen", zh: "钢笔", grade: "沪教版 1B" },
+          { en: "desk", zh: "书桌", grade: "沪教版 2A" },
+          { en: "cat", zh: "猫", grade: "沪教版 1B" },
+          { en: "dog", zh: "狗", grade: "沪教版 1B" },
+          { en: "pig", zh: "猪", grade: "沪教版 1B" },
+          { en: "cow", zh: "奶牛", grade: "沪教版 1B" },
+          { en: "duck", zh: "鸭子", grade: "沪教版 1B" },
+          { en: "bird", zh: "小鸟", grade: "沪教版 1B" },
+          { en: "fish", zh: "鱼", grade: "沪教版 2B" },
+          { en: "bear", zh: "熊", grade: "沪教版 1B" },
+          { en: "lion", zh: "狮子", grade: "沪教版 2B" },
+          { en: "sun", zh: "太阳", grade: "沪教版 2A" },
+          { en: "moon", zh: "月亮", grade: "沪教版 2A" },
+          { en: "star", zh: "星星", grade: "沪教版 2A" },
+          { en: "sky", zh: "天空", grade: "沪教版 3A" },
+          { en: "tree", zh: "树", grade: "沪教版 2A" },
+          { en: "cake", zh: "蛋糕", grade: "沪教版 1A" },
+          { en: "milk", zh: "牛奶", grade: "沪教版 1B" },
+          { en: "rice", zh: "米饭", grade: "沪教版 1B" },
+          { en: "egg", zh: "鸡蛋", grade: "沪教版 1B" },
+          { en: "red", zh: "红色", grade: "沪教版 1A" },
+          { en: "blue", zh: "蓝色", grade: "沪教版 1A" },
+          { en: "park", zh: "公园", grade: "沪教版 2A" },
+          { en: "zoo", zh: "动物园", grade: "沪教版 2B" },
+          { en: "bus", zh: "公交车", grade: "沪教版 2B" },
+          { en: "car", zh: "小汽车", grade: "沪教版 2B" },
+          { en: "bike", zh: "自行车", grade: "沪教版 1B" },
+          { en: "ship", zh: "轮船", grade: "沪教版 2B" },
+          { en: "swim", zh: "游泳", grade: "沪教版 2A" },
+          { en: "sing", zh: "唱歌", grade: "沪教版 1A" },
+          { en: "read", zh: "读书", grade: "沪教版 1A" },
+          { en: "draw", zh: "画画", grade: "沪教版 1A" },
+          { en: "jump", zh: "跳", grade: "沪教版 1B" },
+          { en: "play", zh: "玩耍", grade: "沪教版 2A" },
+          { en: "hand", zh: "手", grade: "沪教版 1B" },
+          { en: "foot", zh: "脚", grade: "沪教版 3B" }
         ];
 
         const WORD_BANK_L7 = [
-          "SPACE", "LIGHT", "WORLD", "EARTH", "ORBIT", "LASER", "FLASH",
-          "SPEED", "GUARD", "SPARK", "COMET", "PULSE", "DRIVE", "BLAST",
-          "PILOT", "STARS", "POWER", "SOLAR", "LUNAR", "CRAFT", "RADAR",
-          "FLARE", "BOOST", "FORCE"
+          { en: "apple", zh: "苹果", grade: "沪教版 1A" },
+          { en: "peach", zh: "桃子", grade: "沪教版 1A" },
+          { en: "pear", zh: "梨", grade: "沪教版 1A" },
+          { en: "grape", zh: "葡萄", grade: "沪教版 4B" },
+          { en: "bread", zh: "面包", grade: "沪教版 2B" },
+          { en: "juice", zh: "果汁", grade: "沪教版 1B" },
+          { en: "water", zh: "水", grade: "沪教版 2B" },
+          { en: "sweet", zh: "甜的", grade: "沪教版 1B" },
+          { en: "ruler", zh: "尺子", grade: "沪教版 1A" },
+          { en: "chair", zh: "椅子", grade: "沪教版 2A" },
+          { en: "table", zh: "桌子", grade: "沪教版 2A" },
+          { en: "black", zh: "黑色", grade: "沪教版 2B" },
+          { en: "white", zh: "白色", grade: "沪教版 2B" },
+          { en: "green", zh: "绿色", grade: "沪教版 1A" },
+          { en: "brown", zh: "棕色", grade: "沪教版 2B" },
+          { en: "tiger", zh: "老虎", grade: "沪教版 1B" },
+          { en: "panda", zh: "熊猫", grade: "沪教版 1B" },
+          { en: "zebra", zh: "斑马", grade: "沪教版 2B" },
+          { en: "horse", zh: "马", grade: "沪教版 2B" },
+          { en: "sheep", zh: "绵羊", grade: "沪教版 1B" },
+          { en: "mouse", zh: "老鼠", grade: "沪教版 3A" },
+          { en: "cloud", zh: "云朵", grade: "沪教版 3B" },
+          { en: "rainy", zh: "下雨的", grade: "沪教版 2B" },
+          { en: "sunny", zh: "晴朗的", grade: "沪教版 2B" },
+          { en: "windy", zh: "刮风的", grade: "沪教版 2B" },
+          { en: "train", zh: "火车", grade: "沪教版 2B" },
+          { en: "plane", zh: "飞机", grade: "沪教版 3B" },
+          { en: "clock", zh: "时钟", grade: "沪教版 4B" },
+          { en: "watch", zh: "手表", grade: "沪教版 2B" },
+          { en: "shirt", zh: "衬衫", grade: "沪教版 2B" },
+          { en: "dress", zh: "连衣裙", grade: "沪教版 1B" },
+          { en: "shoes", zh: "鞋子", grade: "沪教版 1B" },
+          { en: "music", zh: "音乐", grade: "沪教版 4B" },
+          { en: "dance", zh: "跳舞", grade: "沪教版 1A" },
+          { en: "clean", zh: "干净的", grade: "沪教版 3A" },
+          { en: "happy", zh: "开心的", grade: "沪教版 3A" },
+          { en: "small", zh: "小的", grade: "沪教版 2A" },
+          { en: "short", zh: "矮的/短的", grade: "沪教版 2A" },
+          { en: "mouth", zh: "嘴巴", grade: "沪教版 1A" },
+          { en: "plant", zh: "植物", grade: "沪教版 3A" }
         ];
 
         const WORD_BANK_L8 = [
-          "GALAXY", "ROCKET", "PLANET", "SYSTEM", "METEOR", "NEBULA",
-          "PHOTON", "VECTOR", "COSMOS", "SIGNAL", "THRUST", "SHIELD",
-          "BEACON", "QUASAR", "LAUNCH", "CRUISER", "DEFEND", "ENERGY",
-          "STATION", "HORIZON"
+          { en: "banana", zh: "香蕉", grade: "沪教版 2A" },
+          { en: "orange", zh: "橙子", grade: "沪教版 1A" },
+          { en: "tomato", zh: "西红柿", grade: "沪教版 4A" },
+          { en: "potato", zh: "土豆", grade: "沪教版 4A" },
+          { en: "carrot", zh: "胡萝卜", grade: "沪教版 2B" },
+          { en: "noodle", zh: "面条", grade: "沪教版 1B" },
+          { en: "coffee", zh: "咖啡", grade: "沪教版 3B" },
+          { en: "pencil", zh: "铅笔", grade: "沪教版 1A" },
+          { en: "rubber", zh: "橡皮", grade: "沪教版 1A" },
+          { en: "school", zh: "学校", grade: "沪教版 3A" },
+          { en: "friend", zh: "朋友", grade: "沪教版 2A" },
+          { en: "family", zh: "家庭", grade: "沪教版 3A" },
+          { en: "mother", zh: "妈妈", grade: "沪教版 1A" },
+          { en: "father", zh: "爸爸", grade: "沪教版 1A" },
+          { en: "sister", zh: "姐妹", grade: "沪教版 2A" },
+          { en: "brother", zh: "兄弟", grade: "沪教版 2A" },
+          { en: "doctor", zh: "医生", grade: "沪教版 4A" },
+          { en: "teacher", zh: "老师", grade: "沪教版 3A" },
+          { en: "monkey", zh: "猴子", grade: "沪教版 2B" },
+          { en: "rabbit", zh: "兔子", grade: "沪教版 1B" },
+          { en: "flower", zh: "花朵", grade: "沪教版 2A" },
+          { en: "summer", zh: "夏天", grade: "沪教版 2B" },
+          { en: "winter", zh: "冬天", grade: "沪教版 2B" },
+          { en: "spring", zh: "春天", grade: "沪教版 2B" },
+          { en: "autumn", zh: "秋天", grade: "沪教版 2B" },
+          { en: "yellow", zh: "黄色", grade: "沪教版 1A" },
+          { en: "purple", zh: "紫色", grade: "沪教版 3B" },
+          { en: "window", zh: "窗户", grade: "沪教版 2A" },
+          { en: "library", zh: "图书馆", grade: "沪教版 3A" },
+          { en: "bedroom", zh: "卧室", grade: "沪教版 5A" },
+          { en: "kitchen", zh: "厨房", grade: "沪教版 5A" },
+          { en: "science", zh: "科学", grade: "沪教版 4B" },
+          { en: "morning", zh: "早晨", grade: "沪教版 1A" },
+          { en: "student", zh: "学生", grade: "沪教版 4A" },
+          { en: "picture", zh: "图画", grade: "沪教版 3B" }
         ];
 
         const PHRASE_BANK_L9 = [
-          "GO FAST", "NEW STAR", "DEEP SPACE", "RED MARS", "FULL SPEED",
-          "BLUE MOON", "WARP ONE", "SAFE HOME", "NEXT WAVE", "STAR SHIP",
-          "DARK VOID", "ION BEAM", "OPEN SKY", "HIGH ORBIT"
+          { en: "go home", zh: "回家", grade: "沪教版 3A" },
+          { en: "get up", zh: "起床", grade: "沪教版 4B" },
+          { en: "go to bed", zh: "去睡觉", grade: "沪教版 4B" },
+          { en: "good morning", zh: "早上好", grade: "沪教版 1A" },
+          { en: "thank you", zh: "谢谢你", grade: "沪教版 1A" },
+          { en: "ice cream", zh: "冰淇淋", grade: "沪教版 1B" },
+          { en: "hot dog", zh: "热狗", grade: "沪教版 3B" },
+          { en: "red apple", zh: "红苹果", grade: "沪教版 1A" },
+          { en: "blue sky", zh: "蓝天", grade: "沪教版 3A" },
+          { en: "toy car", zh: "玩具小汽车", grade: "沪教版 2B" },
+          { en: "play football", zh: "踢足球", grade: "沪教版 3B" },
+          { en: "fly a kite", zh: "放风筝", grade: "沪教版 1B" },
+          { en: "ride a bike", zh: "骑自行车", grade: "沪教版 1B" },
+          { en: "wash hands", zh: "洗手", grade: "沪教版 2A" },
+          { en: "read a book", zh: "看书", grade: "沪教版 2A" },
+          { en: "big panda", zh: "大熊猫", grade: "沪教版 1B" },
+          { en: "clean room", zh: "打扫房间", grade: "沪教版 3A" }
         ];
 
         const PROPER_NOUN_BANK_L10 = [
-          "Apollo", "Mars", "Venus", "Orion", "Jupiter", "Saturn",
-          "Neptune", "Mercury", "Halley", "Voyager", "Polaris", "Sirius",
-          "Titan", "Gemini", "Hubble", "New Star", "Red Mars", "Deep Space"
+          { en: "Shanghai", zh: "上海", grade: "沪教版 4A" },
+          { en: "China", zh: "中国", grade: "沪教版 3B" },
+          { en: "English", zh: "英语", grade: "沪教版 4B" },
+          { en: "Monday", zh: "星期一", grade: "沪教版 4B" },
+          { en: "Tuesday", zh: "星期二", grade: "沪教版 4B" },
+          { en: "Wednesday", zh: "星期三", grade: "沪教版 4B" },
+          { en: "Thursday", zh: "星期四", grade: "沪教版 4B" },
+          { en: "Friday", zh: "星期五", grade: "沪教版 4B" },
+          { en: "Saturday", zh: "星期六", grade: "沪教版 4B" },
+          { en: "Sunday", zh: "星期日", grade: "沪教版 4B" },
+          { en: "January", zh: "一月", grade: "沪教版 4B" },
+          { en: "May Day", zh: "五一劳动节", grade: "沪教版 5A" },
+          { en: "Alice", zh: "爱丽丝（课本主角）", grade: "沪教版 1A" },
+          { en: "Peter", zh: "彼得（课本主角）", grade: "沪教版 2A" },
+          { en: "Kitty", zh: "基蒂（课本主角）", grade: "沪教版 1A" },
+          { en: "Danny", zh: "丹尼（课本主角）", grade: "沪教版 1A" },
+          { en: "Pudong", zh: "浦东", grade: "沪教版拓展" },
+          { en: "Beijing", zh: "北京", grade: "沪教版 3B" }
         ];
 
-        const COMMAND_BANK_L11 = [
-          "Code 01.", "Level 99?", "Unit 42, Ready.", "Warp 8, Go?",
-          "Gate 05.", "Dock 12, Open.", "Star 77?", "Zone 30, Clear.",
-          "Alert 09?", "Node 64.", "Orbit 18, Safe.", "Phase 25?",
-          "Scan 03.", "Sector 6, Clear.", "Pulse 50?"
+        const COMMAND_BANK_L11_NO_NUM = [
+          { en: "Good morning.", zh: "早上好。", grade: "沪教版 1A" },
+          { en: "How are you?", zh: "你好吗？", grade: "沪教版 1A" },
+          { en: "I am fine, thank you.", zh: "我很好，谢谢你。", grade: "沪教版 1A" },
+          { en: "Sit down, please.", zh: "请坐。", grade: "沪教版 1B" },
+          { en: "Open the door.", zh: "打开门。", grade: "沪教版 2A" },
+          { en: "What is this?", zh: "这是什么？", grade: "沪教版 1B" },
+          { en: "It is a cat.", zh: "这是一只猫。", grade: "沪教版 1B" },
+          { en: "Nice to meet you.", zh: "很高兴认识你。", grade: "沪教版 3A" },
+          { en: "Who is she?", zh: "她是谁？", grade: "沪教版 2A" },
+          { en: "Look at the sky.", zh: "看天空。", grade: "沪教版 3A" },
+          { en: "Can you swim?", zh: "你会游泳吗？", grade: "沪教版 2A" },
+          { en: "Yes, I can.", zh: "是的，我会。", grade: "沪教版 2A" },
+          { en: "Happy birthday, Kitty.", zh: "生日快乐，基蒂。", grade: "沪教版 3A" },
+          { en: "Close the window, please.", zh: "请关上窗户。", grade: "沪教版 3A" }
         ];
 
-        function getLevelConfig(level) {
+        const COMMAND_BANK_L11_WITH_NUM = [
+          { en: "I am 9.", zh: "我九岁了。", grade: "沪教版 3A" },
+          { en: "Ten books.", zh: "十本书。", grade: "沪教版 1A" },
+          { en: "How old?", zh: "几岁了？", grade: "沪教版 3A" },
+          { en: "Room 101.", zh: "101室。", grade: "沪教版 4A" },
+          { en: "Bus 25.", zh: "25路公交车。", grade: "沪教版 2B" },
+          { en: "It is 8.", zh: "现在八点了。", grade: "沪教版 4B" },
+          { en: "Page 12, please.", zh: "请翻到第12页。", grade: "沪教版 3A" },
+          { en: "How many?", zh: "有多少个？", grade: "沪教版 1A" },
+          { en: "Two cats, 1 dog.", zh: "两只猫，一只狗。", grade: "沪教版 1B" },
+          { en: "Class 3, Grade 4.", zh: "四年级三班。", grade: "沪教版 4A" },
+          { en: "Look at 5.", zh: "看5号。", grade: "沪教版 2A" },
+          { en: "Open door 7.", zh: "打开7号门。", grade: "沪教版 3A" },
+          { en: "What time?", zh: "几点了？", grade: "沪教版 4B" },
+          { en: "Unit 6, Page 8.", zh: "第6单元第8页。", grade: "沪教版 3B" },
+          { en: "I have 2 pens.", zh: "我有两支钢笔。", grade: "沪教版 2A" }
+        ];
+
+        function getLevelConfig(level, includeNumbers = false) {
           if (level === 1) {
             return {
               level: 1,
@@ -1224,16 +1515,16 @@
               caseSensitive: false,
               showFingerColors: true,
               hintMode: "always",
-              nextNote: "下一关（第 6 关）将迎来常用单词舰队，连续拼写单词发射激光！",
-              generator: () => ALL_LETTERS_WEIGHTED[Math.floor(Math.random() * ALL_LETTERS_WEIGHTED.length)]
+              nextNote: "下一关（第 6 关）将迎来上海小学英语常用单词舰队，边拼写边记中文意思！",
+              generator: () => ({ en: ALL_LETTERS_WEIGHTED[Math.floor(Math.random() * ALL_LETTERS_WEIGHTED.length)], zh: "", grade: "" })
             };
           }
           if (level === 6) {
             return {
               level: 6,
-              name: "常用单词舰队",
-              shortName: "第 6 关 · 常用单词舰队",
-              guide: "同屏 1 艘敌舰，按顺序逐个输入单词字母，每对 1 个字母发射一道激光",
+              name: "小学英语高频词",
+              shortName: "第 6 关 · 上海小学英语入门词",
+              guide: "同屏 1 艘敌舰 · 拼写上海小学低年级英语词汇，上方与舰身同步显示中文释义",
               targetKills: 12,
               maxEnemies: 1,
               speed: 38,
@@ -1241,7 +1532,7 @@
               caseSensitive: false,
               showFingerColors: true,
               hintMode: "always",
-              nextNote: "第 7 关起进入无尽进阶模式：隐藏手指颜色边框，且连错 3 次将重置单词进度！",
+              nextNote: "第 7 关起进入无尽进阶模式：隐藏手指颜色边框，出现中年级小学单词，且连错 3 次将重置单词进度！",
               generator: () => pickRandom(WORD_BANK_L6)
             };
           }
@@ -1256,7 +1547,7 @@
             return {
               level: 7,
               name: "无尽星域 · 脱盲初试",
-              shortName: "第 7 关 · 4-5字母单词",
+              shortName: "第 7 关 · 4-5字母小学词",
               guide: "手指色标已隐藏！保留实时亮灯提示 · 连续按错 3 次将重置当前单词进度",
               targetKills,
               maxEnemies,
@@ -1265,7 +1556,7 @@
               caseSensitive: false,
               showFingerColors: false,
               hintMode: "always",
-              nextNote: "第 8 关升级：5~7 字母长单词，且敌机出现 1.5 秒后键盘才亮灯提示！",
+              nextNote: "第 8 关升级：5~7 字母小学进阶词汇，且敌机出现 1.5 秒后键盘才亮灯提示！",
               generator: () => pickRandom(WORD_BANK_L7)
             };
           }
@@ -1274,7 +1565,7 @@
             return {
               level: 8,
               name: "无尽星域 · 延迟提示",
-              shortName: "第 8 关 · 5-7字母进阶",
+              shortName: "第 8 关 · 5-7字母进阶词",
               guide: "敌机出现 1.5 秒后虚拟键盘才会亮灯提示，请先尝试盲打回忆键位！",
               targetKills,
               maxEnemies,
@@ -1283,7 +1574,7 @@
               caseSensitive: false,
               showFingerColors: false,
               hintMode: "delayed",
-              nextNote: "第 9 关升级：完全关闭目标亮灯提示，并解锁空格键（Space）双词短语！",
+              nextNote: "第 9 关升级：完全关闭目标亮灯提示，并解锁空格键（Space）小学英语短语！",
               generator: () => pickRandom(WORD_BANK_L8)
             };
           }
@@ -1292,7 +1583,7 @@
             return {
               level: 9,
               name: "无尽星域 · 空格解锁",
-              shortName: "第 9 关 · 双词短语 (Space)",
+              shortName: "第 9 关 · 常用短语 (Space)",
               guide: "盲打实战开启（关闭亮灯提示）· 遇到 ␣ 符号请用大拇指敲击底部 Space 空格键",
               targetKills,
               maxEnemies,
@@ -1301,7 +1592,7 @@
               caseSensitive: false,
               showFingerColors: false,
               hintMode: "none",
-              nextNote: "第 10 关升级：解锁 Shift 大小写切换，区分首字母大写的专有名词！",
+              nextNote: "第 10 关升级：解锁 Shift 大小写切换，拼写星期/地点与课本人物专有名词！",
               generator: () => pickRandom(PHRASE_BANK_L9)
             };
           }
@@ -1319,7 +1610,9 @@
               caseSensitive: true,
               showFingerColors: false,
               hintMode: "none",
-              nextNote: "第 11 关升级：解锁数字键 0-9 与基础标点（. , ?），迎接完整星际指令！",
+              nextNote: includeNumbers
+                ? "第 11 关升级：解锁数字键 0-9 与基础标点（. , ?），迎接小学英语日常句型！"
+                : "第 11 关升级：解锁基础标点（. , ?），迎接完整小学英语句型！（数字练习默认关闭，可在右上角随时开启）",
               generator: () => pickRandom(PROPER_NOUN_BANK_L10)
             };
           }
@@ -1327,9 +1620,13 @@
           // Level 11+ Endless
           return {
             level,
-            name: "无尽星域 · 全键指令",
-            shortName: `第 ${level} 关 · 星际指令 (0-9/标点)`,
-            guide: `第 ${level} 关无尽指令：包含数字 0-9、标点(. , ?)、空格与大小写（连错 3 次重置单词）`,
+            name: "无尽星域 · 句型指令",
+            shortName: includeNumbers
+              ? `第 ${level} 关 · 小学句型 (0-9/标点)`
+              : `第 ${level} 关 · 小学句型 (字母/标点)`,
+            guide: includeNumbers
+              ? `第 ${level} 关无尽句型：包含数字 0-9、标点(. , ?)、空格与大小写（连错 3 次重置进度）`
+              : `第 ${level} 关无尽句型：仅练字母、大小写与标点(. , ?)（数字已关闭 · 连错 3 次重置进度）`,
             targetKills,
             maxEnemies,
             speed: baseSpeed,
@@ -1338,7 +1635,7 @@
             showFingerColors: false,
             hintMode: "none",
             nextNote: `第 ${level + 1} 关速度将继续提升 8%，本关需击毁 ${targetKills + 2} 个目标！`,
-            generator: () => pickRandom(COMMAND_BANK_L11)
+            generator: () => pickRandom(includeNumbers ? COMMAND_BANK_L11_WITH_NUM : COMMAND_BANK_L11_NO_NUM)
           };
         }
 
@@ -1422,11 +1719,18 @@
         const hudScore = document.getElementById("hudScore");
         const hudAccuracy = document.getElementById("hudAccuracy");
         const hudWpm = document.getElementById("hudWpm");
+        const numberToggleBtn = document.getElementById("numberToggleBtn");
+        const encourageToggleBtn = document.getElementById("encourageToggleBtn");
+        const speechToggleBtn = document.getElementById("speechToggleBtn");
         const soundToggleBtn = document.getElementById("soundToggleBtn");
         const restartBtn = document.getElementById("restartBtn");
 
         const guidanceStage = document.getElementById("guidanceStage");
         const guidanceText = document.getElementById("guidanceText");
+        const wordFocusCard = document.getElementById("wordFocusCard");
+        const wordFocusEn = document.getElementById("wordFocusEn");
+        const wordFocusZh = document.getElementById("wordFocusZh");
+        const wordFocusGrade = document.getElementById("wordFocusGrade");
         const capslockTip = document.getElementById("capslockTip");
         const toastNotice = document.getElementById("toastNotice");
 
@@ -1438,6 +1742,8 @@
         const modalAcc = document.getElementById("modalAcc");
         const modalWpm = document.getElementById("modalWpm");
         const modalScore = document.getElementById("modalScore");
+        const modalWordReview = document.getElementById("modalWordReview");
+        const modalReviewGrid = document.getElementById("modalReviewGrid");
         const nextUnlockNote = document.getElementById("nextUnlockNote");
         const modalSecondaryBtn = document.getElementById("modalSecondaryBtn");
         const modalPrimaryBtn = document.getElementById("modalPrimaryBtn");
@@ -1453,11 +1759,15 @@
 
         const audio = new SpaceAudio();
 
+        const ENCOURAGE_COOLDOWN_MS = 8500;
+
         const state = {
           mode: "BRIEFING", // BRIEFING | PLAYING | LEVEL_CLEAR
           level: 1,
           maxUnlockedDropdown: 15,
-          config: getLevelConfig(1),
+          includeNumbers: false,
+          encourageEnabled: true,
+          config: null,
           kills: 0,
           score: 0,
           levelStartScore: 0,
@@ -1482,7 +1792,13 @@
           canvasH: 420,
           toastTimer: null,
           superHintTimer: null,
-          superHintActive: false
+          superHintActive: false,
+          speechEnabled: true,
+          learnedWords: [],
+          consecutiveKills: 0,
+          consecutiveMistypes: 0,
+          lastEncourageTime: 0,
+          encourageDelayTimer: null
         };
 
         /* =========================================================
@@ -1492,7 +1808,7 @@
           const maxOpt = Math.max(state.maxUnlockedDropdown, state.level);
           levelSelect.innerHTML = "";
           for (let lv = 1; lv <= maxOpt; lv++) {
-            const cfg = getLevelConfig(lv);
+            const cfg = getLevelConfig(lv, state.includeNumbers);
             const opt = document.createElement("option");
             opt.value = String(lv);
             opt.textContent = cfg.shortName;
@@ -1594,15 +1910,117 @@
           }
         }
 
+        function speakWord(text) {
+          if (!state.speechEnabled || typeof window.speechSynthesis === "undefined") return;
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "en-US";
+            utter.rate = 0.92;
+            utter.volume = 0.85;
+            window.speechSynthesis.speak(utter);
+          } catch (_) {
+            // Ignore speech synthesis errors in restricted environments
+          }
+        }
+
+        function triggerEncouragement(phrase, toastText, toastVariant, delayMs = 0) {
+          if (!state.encourageEnabled) return;
+          const now = performance.now();
+          if (now - state.lastEncourageTime < ENCOURAGE_COOLDOWN_MS) return;
+
+          state.lastEncourageTime = now;
+          if (toastText) {
+            showToast(toastText, toastVariant, 2000);
+          }
+
+          if (typeof window.speechSynthesis === "undefined") return;
+          if (state.encourageDelayTimer) {
+            clearTimeout(state.encourageDelayTimer);
+            state.encourageDelayTimer = null;
+          }
+
+          const runSpeak = () => {
+            if (!state.encourageEnabled) return;
+            try {
+              const utter = new SpeechSynthesisUtterance(phrase);
+              utter.lang = "zh-CN";
+              utter.rate = 1.02;
+              utter.pitch = 1.08;
+              utter.volume = 0.9;
+              window.speechSynthesis.speak(utter);
+            } catch (_) {
+              // Ignore speech synthesis errors
+            }
+          };
+
+          if (delayMs > 0) {
+            state.encourageDelayTimer = setTimeout(runSpeak, delayMs);
+          } else {
+            try {
+              if (!window.speechSynthesis.speaking) {
+                runSpeak();
+              } else {
+                state.encourageDelayTimer = setTimeout(runSpeak, 450);
+              }
+            } catch (_) {
+              // Ignore
+            }
+          }
+        }
+
+        function updateWordFocusCard() {
+          if (state.mode !== "PLAYING") {
+            wordFocusCard.classList.remove("visible");
+            return;
+          }
+          const target = getActiveTargetEnemy();
+          if (!target || !target.zh) {
+            wordFocusCard.classList.remove("visible");
+            return;
+          }
+
+          wordFocusEn.textContent = "";
+          const donePart = target.text.slice(0, target.typed);
+          const nextChar = target.text[target.typed] || "";
+          const restPart = target.text.slice(target.typed + 1);
+
+          if (donePart) {
+            const spanDone = document.createElement("span");
+            spanDone.className = "wf-done";
+            spanDone.textContent = donePart.replace(/ /g, "␣");
+            wordFocusEn.appendChild(spanDone);
+          }
+          if (nextChar) {
+            const spanNext = document.createElement("span");
+            spanNext.className = "wf-next";
+            spanNext.textContent = nextChar === " " ? "␣" : nextChar;
+            wordFocusEn.appendChild(spanNext);
+          }
+          if (restPart) {
+            const spanRest = document.createElement("span");
+            spanRest.className = "wf-rest";
+            spanRest.textContent = restPart.replace(/ /g, "␣");
+            wordFocusEn.appendChild(spanRest);
+          }
+
+          wordFocusZh.textContent = target.zh;
+          wordFocusGrade.textContent = target.grade || "";
+          wordFocusCard.classList.add("visible");
+        }
+
         /* =========================================================
            8. Level Loading & Enemy Spawning
            ========================================================= */
         function loadLevel(levelNum, startImmediately = true) {
           state.level = Math.max(1, levelNum);
-          state.config = getLevelConfig(state.level);
+          state.config = getLevelConfig(state.level, state.includeNumbers);
           state.kills = 0;
           state.levelStartScore = state.score;
           state.enemies = [];
+          state.learnedWords = [];
+          state.consecutiveKills = 0;
+          state.consecutiveMistypes = 0;
           state.lockedEnemyId = null;
           state.lasers = [];
           state.particles = [];
@@ -1614,6 +2032,7 @@
           rebuildLevelSelect();
           updateHUD();
           refreshTargetHighlights();
+          updateWordFocusCard();
 
           if (startImmediately) {
             state.mode = "PLAYING";
@@ -1621,6 +2040,7 @@
             spawnEnemy();
           } else {
             state.mode = "BRIEFING";
+            modalWordReview.style.display = "none";
             modalOverlay.classList.remove("hidden");
           }
         }
@@ -1641,27 +2061,35 @@
           if (state.enemies.length >= cfg.maxEnemies) return;
           if (state.kills + state.enemies.length >= cfg.targetKills) return;
 
+          const pickWordEntry = () => {
+            const raw = cfg.generator();
+            return typeof raw === "string"
+              ? { en: raw, zh: "", grade: "" }
+              : { en: raw.en, zh: raw.zh || "", grade: raw.grade || "" };
+          };
+
           // Avoid duplicate starting letters on screen when multi-enemy is active so target locking stays unambiguous
-          let text = cfg.generator();
+          let entry = pickWordEntry();
           const existingFirstChars = new Set(
             state.enemies.map((e) => (cfg.caseSensitive ? e.text[0] : e.text[0].toLowerCase()))
           );
           for (let attempt = 0; attempt < 12; attempt++) {
-            const candidate = cfg.generator();
-            const firstKey = cfg.caseSensitive ? candidate[0] : candidate[0].toLowerCase();
+            const candidate = pickWordEntry();
+            const firstKey = cfg.caseSensitive ? candidate.en[0] : candidate.en[0].toLowerCase();
             if (!existingFirstChars.has(firstKey)) {
-              text = candidate;
+              entry = candidate;
               break;
             }
           }
 
-          const marginX = Math.max(95, Math.min(180, text.length * 14 + 48));
+          const text = entry.en;
+          const marginX = Math.max(105, Math.min(200, text.length * 14 + 54));
           const usableW = Math.max(120, state.canvasW - marginX * 2);
           let x = marginX + Math.random() * usableW;
 
           // Push away from existing enemies horizontally if close
           for (let tries = 0; tries < 8; tries++) {
-            const tooClose = state.enemies.some((e) => Math.abs(e.x - x) < 150 && e.y < 140);
+            const tooClose = state.enemies.some((e) => Math.abs(e.x - x) < 160 && e.y < 140);
             if (!tooClose) break;
             x = marginX + Math.random() * usableW;
           }
@@ -1670,6 +2098,8 @@
           const enemy = {
             id: state.enemyIdSeq++,
             text,
+            zh: entry.zh,
+            grade: entry.grade,
             typed: 0,
             consecutiveErrors: 0,
             x,
@@ -1691,6 +2121,7 @@
             state.lockedEnemyId = enemy.id;
           }
           refreshTargetHighlights();
+          updateWordFocusCard();
         }
 
         function getActiveTargetEnemy() {
@@ -1806,6 +2237,7 @@
 
         function onCorrectHit(target, code) {
           state.correctKeystrokes++;
+          state.consecutiveMistypes = 0;
           state.superHintActive = false;
           target.consecutiveErrors = 0;
           target.typed++;
@@ -1842,13 +2274,16 @@
 
           updateHUD();
           refreshTargetHighlights();
+          updateWordFocusCard();
         }
 
         function onMistype(target, code) {
           audio.playError();
           if (code) flashKeyElement(code, "is-wrong", 220);
 
-          const cfg = state.config;
+          state.consecutiveKills = 0;
+          state.consecutiveMistypes++;
+
           if (state.level <= 6) {
             // Zero frustration in Levels 1-6: no score penalty, make target key flash brighter!
             state.superHintActive = true;
@@ -1857,6 +2292,10 @@
               state.superHintActive = false;
               refreshTargetHighlights();
             }, 850);
+            if (state.consecutiveMistypes >= 3) {
+              triggerEncouragement("加油", "加油！别着急，先看清高亮的按键位置", "warning", 0);
+              state.consecutiveMistypes = 0;
+            }
           } else if (target) {
             // Level 7+: 3 consecutive mistypes reset the current word progress
             target.consecutiveErrors++;
@@ -1867,14 +2306,24 @@
               target.hitFlash = 1.0;
               spawnSparks(target.x, target.y, 12, "#fbbf24");
               showToast("护盾过载！连续按错 3 次，该目标单词进度已重置", "danger", 2400);
+              triggerEncouragement("加油", null, "warning", 0);
+              state.consecutiveMistypes = 0;
             } else {
               const remain = 3 - target.consecutiveErrors;
               showToast(`按键不匹配，再连续失误 ${remain} 次将重置当前单词`, "warning", 1600);
+              if (state.consecutiveMistypes >= 3) {
+                triggerEncouragement("加油", null, "warning", 0);
+                state.consecutiveMistypes = 0;
+              }
             }
+          } else if (state.consecutiveMistypes >= 3) {
+            triggerEncouragement("加油", "加油！先找准屏幕下方对应的字母位置", "warning", 0);
+            state.consecutiveMistypes = 0;
           }
 
           updateHUD();
           refreshTargetHighlights();
+          updateWordFocusCard();
         }
 
         function destroyEnemy(target) {
@@ -1882,9 +2331,30 @@
           if (idx !== -1) state.enemies.splice(idx, 1);
           if (state.lockedEnemyId === target.id) state.lockedEnemyId = null;
 
+          let spokeEnglishWord = false;
+          if (target.zh) {
+            if (!state.learnedWords.some((w) => w.en === target.text)) {
+              state.learnedWords.push({ en: target.text, zh: target.zh });
+            }
+            if (state.speechEnabled && typeof window.speechSynthesis !== "undefined") {
+              speakWord(target.text);
+              spokeEnglishWord = true;
+            }
+          }
+
+          state.consecutiveKills++;
           const points = target.text.length * 10 + (state.level >= 7 ? 15 : 0);
           state.score += points;
           state.kills++;
+
+          if (state.consecutiveKills >= 3 && state.kills < state.config.targetKills) {
+            triggerEncouragement(
+              "太棒了",
+              `连续精准击落 ${state.consecutiveKills} 个！太棒了！`,
+              "info",
+              spokeEnglishWord ? 700 : 0
+            );
+          }
 
           spawnSparks(target.x, target.y, 26, "#34d399");
           spawnSparks(target.x, target.y, 14, "#fbbf24");
@@ -1898,7 +2368,7 @@
           state.floatingTexts.push({
             x: target.x,
             y: target.y - 10,
-            text: `+${points}`,
+            text: target.zh ? `+${points} ${target.zh}` : `+${points}`,
             life: 1.0
           });
 
@@ -1914,12 +2384,14 @@
               spawnEnemy();
             }
           }
+          updateWordFocusCard();
         }
 
         function completeLevel() {
           state.mode = "LEVEL_CLEAR";
           audio.playVictory();
           clearTargetHighlights();
+          updateWordFocusCard();
 
           modalKicker.textContent = `第 ${state.level} 关任务完成 · ${state.config.name}`;
           modalTitle.textContent = "星域防线已肃清！";
@@ -1928,6 +2400,26 @@
           modalAcc.textContent = `${getAccuracyPercent()}%`;
           modalWpm.textContent = `${getCurrentWpm()} WPM`;
           modalScore.textContent = String(state.score);
+
+          if (state.learnedWords.length > 0) {
+            modalReviewGrid.textContent = "";
+            for (const item of state.learnedWords) {
+              const row = document.createElement("div");
+              row.className = "modal-review-item";
+              const enSpan = document.createElement("span");
+              enSpan.className = "modal-review-en";
+              enSpan.textContent = item.en;
+              const zhSpan = document.createElement("span");
+              zhSpan.className = "modal-review-zh";
+              zhSpan.textContent = item.zh;
+              row.appendChild(enSpan);
+              row.appendChild(zhSpan);
+              modalReviewGrid.appendChild(row);
+            }
+            modalWordReview.style.display = "block";
+          } else {
+            modalWordReview.style.display = "none";
+          }
 
           nextUnlockNote.style.display = "block";
           nextUnlockNote.textContent = state.config.nextNote;
@@ -2037,6 +2529,7 @@
               enemy.x = marginX + Math.random() * Math.max(100, state.canvasW - marginX * 2);
               spawnSparks(enemy.x, shieldY + 26, 10, "#38bdf8");
               showToast("底部能量护盾启动！敌机已温和弹回太空顶部，继续输入即可", "info", 2100);
+              updateWordFocusCard();
             }
           }
 
@@ -2299,26 +2792,32 @@
           });
           ctx.restore();
 
-          // Word nameplate
+          // Word nameplate (English + Chinese meaning)
           const chars = enemy.text.split("");
-          const charW = 14.5;
-          const padX = 14;
-          const boxW = Math.max(68, chars.length * charW + padX * 2);
-          const boxH = 30;
+          const charW = 14;
+          const padX = 16;
+          const hasZh = Boolean(enemy.zh);
+          let zhWidth = 0;
+          if (hasZh) {
+            ctx.font = `600 12.5px "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
+            zhWidth = ctx.measureText(enemy.zh).width;
+          }
+          const boxW = Math.max(78, chars.length * charW + padX * 2, zhWidth + padX * 2);
+          const boxH = hasZh ? 50 : 30;
           const left = -boxW / 2;
 
           if (isLocked) {
-            drawTargetReticle(0, 5, boxW / 2 + 8, boxH / 2 + 16);
+            drawTargetReticle(0, boxH / 2 - 4, boxW / 2 + 8, boxH / 2 + 12);
           }
 
-          ctx.fillStyle = "rgba(9, 14, 28, 0.92)";
-          roundRect(ctx, left, -4, boxW, boxH, 7);
+          ctx.fillStyle = "rgba(9, 14, 28, 0.94)";
+          roundRect(ctx, left, -4, boxW, boxH, 8);
           ctx.fill();
           ctx.lineWidth = isLocked ? 1.8 : 1.1;
           ctx.strokeStyle = isLocked ? "#38bdf8" : "rgba(148, 163, 184, 0.35)";
           ctx.stroke();
 
-          // Render characters individually
+          // Render English characters individually
           ctx.font = `700 17px "JetBrains Mono", "SF Mono", ui-monospace, monospace`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -2338,6 +2837,13 @@
               ctx.fillStyle = chars[i] === " " ? "#94a3b8" : "#f8fafc";
             }
             ctx.fillText(ch, cx, cy);
+          }
+
+          // Render Chinese meaning directly under the word
+          if (hasZh) {
+            ctx.font = `600 12.5px "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
+            ctx.fillStyle = isLocked ? "#fde68a" : "#cbd5e1";
+            ctx.fillText(enemy.zh, 0, 34);
           }
 
           ctx.restore();
@@ -2515,6 +3021,58 @@
         restartBtn.addEventListener("click", () => {
           restartBtn.blur();
           restartCurrentLevel();
+        });
+
+        numberToggleBtn.addEventListener("click", () => {
+          numberToggleBtn.blur();
+          state.includeNumbers = !state.includeNumbers;
+          numberToggleBtn.textContent = state.includeNumbers ? "数字: 开" : "数字: 关";
+          state.config = getLevelConfig(state.level, state.includeNumbers);
+          rebuildLevelSelect();
+          updateHUD();
+
+          if (state.level >= 11 && state.mode === "PLAYING") {
+            // Replace untyped enemies or any enemy with digits when numbers are disabled
+            const prevCount = state.enemies.length;
+            state.enemies = state.enemies.filter((e) => {
+              if (!state.includeNumbers && /\d/.test(e.text)) {
+                if (state.lockedEnemyId === e.id) state.lockedEnemyId = null;
+                return false;
+              }
+              return true;
+            });
+            while (state.enemies.length < prevCount) {
+              spawnEnemy();
+            }
+            updateWordFocusCard();
+          }
+
+          showToast(
+            state.includeNumbers
+              ? "已开启数字练习（第 11 关起将混入 0-9 数字）"
+              : "已关闭数字练习（仅练习字母与标点符号）",
+            "info",
+            2000
+          );
+        });
+
+        encourageToggleBtn.addEventListener("click", () => {
+          encourageToggleBtn.blur();
+          state.encourageEnabled = !state.encourageEnabled;
+          encourageToggleBtn.textContent = state.encourageEnabled ? "鼓励: 开" : "鼓励: 关";
+          if (!state.encourageEnabled && state.encourageDelayTimer) {
+            clearTimeout(state.encourageDelayTimer);
+            state.encourageDelayTimer = null;
+          }
+        });
+
+        speechToggleBtn.addEventListener("click", () => {
+          speechToggleBtn.blur();
+          state.speechEnabled = !state.speechEnabled;
+          speechToggleBtn.textContent = state.speechEnabled ? "朗读: 开" : "朗读: 关";
+          if (!state.speechEnabled && typeof window.speechSynthesis !== "undefined") {
+            window.speechSynthesis.cancel();
+          }
         });
 
         soundToggleBtn.addEventListener("click", () => {
